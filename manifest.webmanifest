@@ -37,5 +37,34 @@
    "type": "image/svg+xml",
    "purpose": "any"
   }
+ ],
+ "orientation": "any",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "shortcuts": [
+  {
+   "name": "Повторення",
+   "short_name": "Повторення",
+   "url": "./?tab=review",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Смарт: шлях до 200",
+   "short_name": "Смарт",
+   "url": "./?tab=smart",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
  ]
 }

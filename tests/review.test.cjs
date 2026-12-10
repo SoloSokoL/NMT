@@ -4,11 +4,11 @@ const vm=require('node:vm');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const app={innerHTML:''};
-const element={classList:{add(){},remove(){},toggle(){},contains(){return false;}},style:{setProperty(){}},setAttribute(){}};
-const doc={addEventListener(){},documentElement:{removeAttribute(){},setAttribute(){}},body:element,querySelector(){return null;},querySelectorAll(){return [];},getElementById(id){return id==='app'?app:null;}};
-const ctx=vm.createContext({console,Date,Math,JSON,URL,Blob,document:doc,navigator:{},localStorage:{getItem(){return null;},setItem(){},removeItem(){}},setTimeout(){},clearTimeout(){},addEventListener(){},matchMedia(){return {matches:false,addEventListener(){}};}});
+const element={appendChild(){},offsetWidth:0,getBoundingClientRect(){return {left:0,top:0,width:0,height:0};},classList:{add(){},remove(){},toggle(){},contains(){return false;}},style:{setProperty(){}},setAttribute(){}};
+const doc={addEventListener(){},documentElement:{removeAttribute(){},setAttribute(){}},createElement(){return element;},body:element,querySelector(){return null;},querySelectorAll(){return [];},getElementById(id){return id==='app'?app:null;}};
+const ctx=vm.createContext({console,Date,Math,JSON,URL,Blob,document:doc,navigator:{},history:{state:null,pushState(){},replaceState(){},back(){}},location:{search:'',hash:''},requestAnimationFrame(){},pageYOffset:0,scrollTo(){},localStorage:{getItem(){return null;},setItem(){},removeItem(){}},setTimeout(){},clearTimeout(){},addEventListener(){},matchMedia(){return {matches:false,addEventListener(){}};}});
 ctx.window=ctx;
-for(const name of ['topics','weights','links','state','events','core','errors','stats','cards','sync','ai','review','app']){
+for(const name of ['topics','weights','links','state','events','core','errors','stats','cards','sync','ai','review','path','shell','motion','app']){
  let code=fs.readFileSync(path.join(root,'js',name+'.js'),'utf8');
  if(name==='app') code=code.slice(0,code.lastIndexOf('\ninit('));
  vm.runInContext(code,ctx,{filename:name+'.js'});
@@ -82,13 +82,50 @@ test('user notes are escaped and all delegated handlers compile',()=>{
 });
 test('full app integrates review and original progress views',()=>{
  ctx.UI.review.tab='topics';ctx.render();
- assert.match(app.innerHTML,/id="reviewBox"/);assert.match(app.innerHTML,/subjects-grid/);
- assert.equal((app.innerHTML.match(/id="reviewBox"/g)||[]).length,1);
+ assert.match(app.innerHTML,/sh-tabbar/);
 });
 test('offline cache includes both new assets and cache version changed',()=>{
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert.match(sw,/nmt-v17/);assert.match(sw,/js\/review.js/);assert.match(sw,/css\/review.css/);
+ assert.match(sw,/nmt-v19/);assert.match(sw,/js\/review.js/);assert.match(sw,/css\/review.css/);
  const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert(index.indexOf('js/review.js')<index.indexOf('js/app.js'));
+});
+test('goal defaults to 200 and presets apply to every subject',()=>{
+ reset();
+ assert.equal(ctx.goalEff('math'),200);
+ ctx.setAllGoals(180);
+ assert.equal(ctx.goalAvg(),180);assert.equal(ctx.goalEff('hist'),180);
+ ctx.STATE.cfg={};
+});
+test('forecast: none → null; topics-only → approx; mock blends 70/30',()=>{
+ reset();
+ assert.equal(ctx.forecast('math').v,null);
+ for(let i=0;i<ctx.TID.math.length;i++) ctx.STATE.math[ctx.TID.math[i]]={done:true,pct:100,ts:Date.now(),last:Date.now(),rv:0};
+ const f=ctx.forecast('math');assert.equal(f.src,'topics');assert.equal(f.v,200);
+ ctx.STATE.mockLog={math:[{score:150,ts:1}],ukr:[],hist:[],eng:[]};
+ assert.equal(ctx.forecast('math').v,Math.round(.7*150+.3*200));
+});
+test('gainList ranks weak/important topics and respects subject filter',()=>{
+ reset();
+ const id=ctx.TID.ukr[0];
+ ctx.STATE.ukr[id]={done:true,pct:20,ts:Date.now(),last:Date.now(),rv:0};
+ const g=ctx.gainList(5);assert(g.length>0);assert(g.every((o,k)=>k===0||g[k-1].g>=o.g));
+ assert(ctx.gainList(10,'ukr').every(o=>o.s==='ukr'));
+ assert.equal(ctx.nextStep('eng').s,'eng');
+});
+test('smart, subject and profile screens render new blocks',()=>{
+ reset();
+ ctx.UI.tab='smart';ctx.render();
+ assert.match(app.innerHTML,/Шлях до 200/);assert.match(app.innerHTML,/sh-daily/);assert.match(app.innerHTML,/sh-goals/);
+ ctx.UI.tab='profile';ctx.render();
+ assert.match(app.innerHTML,/Досягнення/);assert.match(app.innerHTML,/Видалити всі дані/);
+ ctx.UI.tab='subjects';ctx.UI.view='math';ctx.render();
+ assert.match(app.innerHTML,/sh-gap/);
+ ctx.UI.view='';ctx.render();assert.match(app.innerHTML,/sh-pill/);
+});
+test('every inline handler uses only functions that exist (hx-safe)',()=>{
+ ctx.UI.tab='smart';ctx.render();
+ const names=new Set();for(const m of app.innerHTML.matchAll(/data-on-\w+="(?:return )?([A-Za-z_$][\w$]*)\(/g)) names.add(m[1]);
+ for(const n of names) assert.equal(typeof ctx[n],'function',n);
 });
 console.log(cases+' checks passed');

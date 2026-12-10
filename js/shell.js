@@ -4,6 +4,8 @@
 var SUBJ_HTML={};
 UI.tab='subjects'; UI.view=''; UI.sv='topics'; UI.pf='all';
 try{ var _tb=localStorage.getItem('nmt-tab'); if(_tb&&/^(subjects|smart|review|profile)$/.test(_tb)) UI.tab=_tb; }catch(e){}
+// ярлики на іконці застосунку: ?tab=review | ?tab=smart
+try{ var _qt=/[?&]tab=(subjects|smart|review|profile)(?:&|$)/.exec(location.search); if(_qt) UI.tab=_qt[1]; }catch(e){}
 
 /* ---------- іконки ---------- */
 function ic(name){
@@ -45,7 +47,7 @@ function fcOf(s){ var v=mockScores(s); if(!v.length) return null; var l=v.slice(
 function goalOf(s){ var g=((STATE.cfg||{}).goal||{})[s]; return (g===undefined||g===null||g===''||!isFinite(+g))?null:+g; }
 function ring(pct,color,size){
 var r=18, c=2*Math.PI*r, off=c*(1-Math.max(0,Math.min(100,pct))/100);
-return '<svg class="ring" width="'+size+'" height="'+size+'" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 22 22)"/></svg>';
+return '<svg class="ring" width="'+size+'" height="'+size+'" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-linecap="round" style="--circ:'+c.toFixed(1)+'" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 22 22)"/></svg>';
 }
 function todaySubs(){ var wd=(new Date().getDay()+6)%7; return SCHED[wd]||[]; }
 function dueBadge(){
@@ -122,14 +124,16 @@ return '<button type="button" class="sh-sc" style="--c:'+m.color+'" onclick="ope
 +(today?'<span class="sh-today">Сьогодні</span>':'')
 +'<span class="sh-art">'+artSVG(s)+'</span>'
 +'<span class="sh-sn">'+esc(m.name)+'</span>'
-+'<span class="sh-sm">'+ring(st.pct,m.color,36)+'<span><b>'+st.pct+'%</b><i>'+st.d+' з '+st.t+' тем</i></span></span>'
++'<span class="sh-sm">'+ring(st.pct,m.color,36)+'<span><b data-count="'+st.pct+'" data-suf="%">'+st.pct+'%</b><i>'+st.d+' з '+st.t+' тем</i></span></span>'
++fcLine(s)
 +'</button>';
 }
 function subjectsGridHTML(){
 var d=0,t=0; ORDER.forEach(function(s){ var x=subjStat(s); d+=x.d; t+=x.t; });
 var pct=t?Math.round(d/t*100):0;
 return '<header class="sh-head"><h1 class="sh-h1">Предмети</h1><button type="button" class="sh-ibtn" onclick="cycleTheme()" aria-label="Тема оформлення: '+THEME_NM[getTheme()]+'" title="Тема: '+THEME_NM[getTheme()]+'">'+ic(getTheme()==='dark'?'moon':getTheme()==='light'?'sun':'auto')+'</button></header>'
-+'<section class="sh-total"><div><b>'+pct+'%</b><span>усього пройдено · '+d+' із '+t+' тем</span></div><div class="sh-bar"><i style="width:'+pct+'%"></i></div>'+'<div class="sh-total-r">'+examChip()+'</div></section>'
++'<section class="sh-total"><div><b data-count="'+pct+'" data-suf="%">'+pct+'%</b><span>усього пройдено · '+d+' із '+t+' тем</span></div><div class="sh-bar"><i style="width:'+pct+'%"></i></div>'+'<div class="sh-total-r">'+examChip()+'</div></section>'
++dailyHTML()
 +'<div class="sh-grid">'+ORDER.map(subjectCardHTML).join('')+'</div>';
 }
 
@@ -142,6 +146,7 @@ function subjectViewHTML(s){
 var m=META[s], st=subjStat(s), pt=subjectParts(s), fc=fcOf(s), gl=goalOf(s), seg=UI.sv==='mock'?'mock':'topics';
 var due=0; try{ due=reviewItems().filter(function(o){ return o.s===s&&o.days<=0; }).length; }catch(e){}
 var h='<header class="sh-sub-head" style="--c:'+m.color+'"><button type="button" class="sh-ibtn" onclick="closeSubject()" aria-label="Назад до предметів">'+ic('back')+'</button><div class="sh-sub-t"><h1 class="sh-h1 sm">'+esc(m.name)+'</h1><span>'+st.d+' з '+st.t+' тем · ≈'+esc(m.time)+'</span></div><div class="sh-ringbig">'+ring(st.pct,m.color,54)+'<b>'+st.pct+'%</b></div></header>';
+h+=subjGapHTML(s);
 h+='<div class="sh-seg" role="tablist" aria-label="Розділи предмета" style="--c:'+m.color+'">'
 +'<button type="button" role="tab" aria-selected="'+(seg==='topics')+'" class="'+(seg==='topics'?'on':'')+'" onclick="setSv(\'topics\')">Теми</button>'
 +'<button type="button" role="tab" aria-selected="'+(seg==='mock')+'" class="'+(seg==='mock'?'on':'')+'" onclick="setSv(\'mock\')">Пробники'+(fc!==null?' · '+fc:'')+'</button></div>';
@@ -165,24 +170,24 @@ return h;
 
 /* ---------- екран «Смарт» ---------- */
 function forecastHTML(){
-var rows=ORDER.map(function(s){ return {s:s,v:fcOf(s),g:goalOf(s)}; });
-var have=rows.filter(function(r){ return r.v!==null; });
-var avg=have.length?Math.round(have.reduce(function(a,r){ return a+r.v; },0)/have.length):null;
-var gs=rows.filter(function(r){ return r.g!==null; }), goal=gs.length?Math.round(gs.reduce(function(a,r){ return a+r.g; },0)/gs.length):180;
-function pos(v){ return Math.max(0,Math.min(100,(v-100)/100*100)); }
+var fa=forecastAll(), avg=fa.avg, goal=fa.goal;
+function pos(v){ return Math.max(0,Math.min(100,(v-100))); }
 var h='<section class="sh-hero"><div class="sh-hero-top"><span class="sh-kicker">Прогноз балу</span>'+examChip()+'</div>';
 if(avg===null){
-h+='<div class="sh-fc"><b class="e">—</b><span>Додай бали пробників, і тут з\'явиться прогноз</span></div>';
+h+='<div class="sh-fc"><b class="e">—</b><span>Познач пройдені теми або додай бал пробника — тут з\'явиться прогноз</span></div>';
 } else {
-h+='<div class="sh-fc"><b>'+avg+'</b><span>середній за останніми пробниками ('+have.length+' з '+ORDER.length+' предметів)</span></div>';
+h+='<div class="sh-fc"><b data-count="'+avg+'">'+avg+'</b><span>'+(fa.approx?'орієнтовно, за темами й пробниками':'за пробниками й темами')+(avg>=goal?' · ціль досягнуто 🎉':' · до цілі '+(goal-avg))+'</span></div>';
 }
 h+='<div class="sh-track" aria-hidden="true"><i style="width:'+(avg===null?0:pos(avg))+'%"></i><u style="left:'+pos(goal)+'%"></u></div><div class="sh-goal" style="margin-left:'+Math.max(0,Math.min(78,pos(goal)-10))+'%">Ціль '+goal+'</div>';
-h+='<div class="sh-fcs">'+rows.map(function(r){ return '<button type="button" class="sh-fcchip" onclick="openSubject(\''+r.s+'\');setSv(\'mock\')"><i style="background:'+META[r.s].color+'"></i>'+esc(META[r.s].name.split(' ')[0])+'<b>'+(r.v===null?'—':r.v)+'</b></button>'; }).join('')+'</div></section>';
+h+=goalChipsHTML();
+h+='<div class="sh-fcs">'+fa.rows.map(function(r){ return '<button type="button" class="sh-fcchip" onclick="openSubject(\''+r.s+'\');setSv(\'mock\')"><i style="background:'+META[r.s].color+'"></i>'+esc(META[r.s].name.split(' ')[0])+'<b>'+(r.v===null?'—':r.v)+'</b></button>'; }).join('')+'</div></section>';
 return h;
 }
 function smartHTML(){
 return '<header class="sh-head"><h1 class="sh-h1">Смарт</h1></header>'
 +forecastHTML()
++dailyHTML()
++pathHTML()
 +'<section class="sh-sec"><h2 class="sh-sech">Сьогоднішня місія</h2>'+nowHTML()+'</section>'
 +'<section class="sh-sec"><h2 class="sh-sech">План</h2>'+rhythmHTML()+dashHTML()+'</section>'
 +'<section class="sh-sec"><h2 class="sh-sech">Аналітика</h2><div class="toolgrid">'+weakHTML()+weekHTML()+dynHTML()+'</div></section>'
@@ -218,18 +223,19 @@ var avg=tests?Math.round(sum/tests):null, mavg=mn?Math.round(msum/mn):null;
 var name=getName(), shown=name||'Учень', code=getSyncCode();
 var pills='<div class="sh-pills" role="tablist">'+[['all','Загальна']].concat(ORDER.map(function(s){ return [s,META[s].name.split(' ')[0]]; })).map(function(o){ return '<button type="button" role="tab" aria-selected="'+(pf===o[0])+'" class="'+(pf===o[0]?'on':'')+'" onclick="setPf(\''+o[0]+'\')">'+esc(o[1])+'</button>'; }).join('')+'</div>';
 var h='<header class="sh-head"><h1 class="sh-h1">Профіль</h1></header>'
-+'<section class="sh-me"><div class="sh-ava" aria-hidden="true">'+esc(shown.charAt(0).toUpperCase())+'</div><div class="sh-me-t"><input class="sh-name" type="text" value="'+esc(name)+'" placeholder="Як тебе звати?" maxlength="30" aria-label="Ім\'я" autocomplete="off" onchange="setName(this.value)"><span>'+(code&&db?'☁️ підключено до хмари':'збережено в цьому браузері')+'</span></div><div class="sh-streak">🔥<b>'+streak()+'</b><i>днів поспіль</i></div></section>'
++'<section class="sh-me"><div class="sh-ava" aria-hidden="true">'+esc(shown.charAt(0).toUpperCase())+'</div><div class="sh-me-t"><input class="sh-name" type="text" value="'+esc(name)+'" placeholder="Як тебе звати?" maxlength="30" aria-label="Ім\'я" autocomplete="off" onchange="setName(this.value)"><span>'+(code&&db?'☁️ підключено до хмари':'збережено в цьому браузері')+'</span></div><div class="sh-streak">🔥<b data-count="'+streak()+'">'+streak()+'</b><i>днів поспіль</i></div></section>'
 +pills
 +'<div class="sh-tiles">'
-+'<div class="sh-stat dark"><span class="sh-stat-ic">✔</span><b>'+d+'<small>/'+t+'</small></b><i>тем пройдено</i></div>'
++'<div class="sh-stat dark"><span class="sh-stat-ic">✔</span><b><span data-count="'+d+'">'+d+'</span><small>/'+t+'</small></b><i>тем пройдено</i></div>'
 +'<div class="sh-stat"><span class="sh-stat-ic g">%</span><b class="'+(avg===null?'e':'')+'">'+(avg===null?'—':avg+'%')+'</b><i>середній «тест %» ('+tests+' тем)</i></div>'
 +'<div class="sh-stat"><span class="sh-stat-ic y">★</span><b class="'+(mavg===null?'e':'')+'">'+(mavg===null?'—':mavg)+'</b><i>середній бал пробників · '+mocks+' шт.</i></div>'
 +'<div class="sh-stat"><span class="sh-stat-ic b">↑</span><b class="'+(best?'':'e')+'">'+(best||'—')+'</b><i>найкращий пробник</i></div>'
 +'</div>'
++badgesHTML()
 +'<section class="sh-sec"><h2 class="sh-sech">Налаштування</h2>'
 +'<div class="card sh-set"><h3>Тема</h3><div class="sh-seg sh-seg3">'+[['auto','Авто'],['light','Світла'],['dark','Темна']].map(function(o){ return '<button type="button" class="'+(getTheme()===o[0]?'on':'')+'" onclick="setTheme(\''+o[0]+'\')">'+o[1]+'</button>'; }).join('')+'</div></div>'
 +syncPanelHTML()
-+'<div class="card sh-set"><h3>💾 Копія даних</h3>'+backupHTML()+'</div></section>';
++'<div class="card sh-set"><h3>💾 Копія даних</h3>'+backupHTML()+'</div>'+aboutHTML()+'</section>';
 return h;
 }
 
@@ -245,7 +251,8 @@ else if(UI.tab==='review') body=reviewTabHTML();
 else if(UI.tab==='profile') body=profileHTML();
 else body=(UI.view&&ORDER.indexOf(UI.view)>-1)?subjectViewHTML(UI.view):subjectsGridHTML();
 var side='<aside class="sh-side"><div class="sh-brand"><img src="icon.svg" alt="" width="40" height="40"><div><b>НМТ</b><span>тренажер підготовки</span></div></div><nav class="sh-sidenav" aria-label="Розділи">'+TABS.map(function(t){ return navItem(t,'sh-n'); }).join('')+'</nav><div class="sh-side-b">'+examChip()+'<button type="button" class="sh-n" onclick="cycleTheme()">'+'<span class="ico">'+ic(getTheme()==='dark'?'moon':getTheme()==='light'?'sun':'auto')+'</span><span class="lb">Тема: '+THEME_NM[getTheme()]+'</span></button></div></aside>';
-var bar='<nav class="sh-tabbar" aria-label="Розділи">'+TABS.map(function(t){ return navItem(t,'sh-t'); }).join('')+'</nav>';
+var ti=0; TABS.forEach(function(t,k){ if(t[0]===UI.tab) ti=k; });
+var bar='<nav class="sh-tabbar" aria-label="Розділи"><i class="sh-pill" aria-hidden="true" data-i="'+ti+'" style="--i:'+ti+'"></i>'+TABS.map(function(t){ return navItem(t,'sh-t'); }).join('')+'</nav>';
 document.getElementById('app').innerHTML=hx('<div class="sh" data-tab="'+UI.tab+'">'+side+'<main class="sh-main" id="main">'+body+'</main>'+bar+'</div>');
 afterRender();
 }

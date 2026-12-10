@@ -17,6 +17,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="НМТ">
@@ -30,9 +32,10 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/review.css">
 <link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/plus.css">
 
 <!-- defer: сторінка показується одразу, скрипти виконуються після розбору HTML суворо за порядком.
-     Порядок важливий: Firebase → дані → стан → події → ядро → функції → синхронізація → запуск. -->
+     Порядок важливий: Firebase → дані → стан → події → ядро → функції → синхронізація → «Шлях до 200» → оболонка → рух → запуск. -->
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="js/topics.js"></script>
@@ -47,11 +50,13 @@
 <script defer src="js/sync.js"></script>
 <script defer src="js/ai.js"></script>
 <script defer src="js/review.js"></script>
+<script defer src="js/path.js"></script>
 <script defer src="js/shell.js"></script>
+<script defer src="js/motion.js"></script>
 <script defer src="js/app.js"></script>
 </head>
 <body>
-<div id="app">Завантаження…</div>
+<div id="app" aria-busy="true"><div class="boot" role="status">Завантаження…</div></div>
 <noscript>Для роботи тренажера потрібен JavaScript.</noscript>
 </body>
 </html>

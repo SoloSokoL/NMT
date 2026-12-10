@@ -140,9 +140,11 @@ ev.preventDefault();
 var inp=document.getElementById('mi-'+subj);
 var val=parseFloat(inp.value);
 if(isNaN(val)) return false;
+var before=forecast(subj).v;
 logMock(subj,val);
 render();
 persist();
+if(typeof mockToast==='function') mockToast(subj,before);
 return false;
 }
 
