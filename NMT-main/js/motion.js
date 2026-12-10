@@ -83,6 +83,7 @@ var to=+el.getAttribute('data-count'), suf=el.getAttribute('data-suf')||'';
 if(!isFinite(to)||to<=0) return;
 var t0=null, dur=750;
 function step(ts){
+if(!el.isConnected) return;
 if(t0===null) t0=ts;
 var k=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-k,3);
 el.textContent=Math.round(to*e)+suf;
@@ -114,7 +115,7 @@ if(main&&changed&&!reducedMotion()){
 main.classList.remove('sh-in'); void main.offsetWidth;
 main.setAttribute('data-dir',dir); main.classList.add('sh-in');
 clearTimeout(MOTION.t); MOTION.t=setTimeout(function(){ if(main) main.classList.remove('sh-in'); },950);
-countUp(main); // числа ростуть від 0 і при першому показі, і при кожному перемиканні вкладки/екрана
+countUp(main);
 } else if(!changed){
 // перемальовано без зміни екрана (клік по темі, фільтр…) — лишаємось на місці
 if(y&&Math.abs((window.pageYOffset||0)-y)>2){ try{ window.scrollTo(0,y); }catch(e){} }

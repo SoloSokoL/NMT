@@ -2,7 +2,7 @@
 // Свіжість файлів від назви кешу НЕ залежить: кожен успішний запит перезаписує кеш, а з мережі беруться актуальні файли (cache:'no-cache').
 // Назву кешу достатньо змінювати лише коли змінюється сам sw.js (список FILES, логіка) — браузер тоді ставить нову версію й чистить старі кеші.
 // Запис, якого немає у FILES (залишки видалених файлів), при активації видаляється з кешу.
-var C='nmt-v30';
+var C='nmt-v29';
 var FILES=['./','index.html','manifest.webmanifest','icon.svg',
 'icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png','icons/cover-ukr.png','icons/cover-math.png','icons/cover-hist.png','icons/cover-eng.png',
 'css/style.css','css/review.css','css/shell.css','css/plus.css','css/polish.css',

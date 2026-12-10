@@ -201,8 +201,7 @@ return '<header class="sh-head"><h1 class="sh-h1">Смарт</h1></header>'
 +pathHTML()
 +'<section class="sh-sec"><h2 class="sh-sech">Сьогоднішня місія</h2>'+nowHTML()+'</section>'
 +'<section class="sh-sec"><h2 class="sh-sech">План</h2>'+rhythmHTML()+dashHTML()+'</section>'
-+'<section class="sh-sec"><h2 class="sh-sech">Аналітика</h2><div class="toolgrid">'+weakHTML()+weekHTML()+dynHTML()+'</div></section>'
-+'<section class="sh-sec"><h2 class="sh-sech">Помічник</h2><div class="toolgrid">'+aiBoxHTML()+'</div></section>';
++'<section class="sh-sec"><h2 class="sh-sech">Аналітика</h2><div class="toolgrid">'+weakHTML()+weekHTML()+dynHTML()+'</div></section>';
 }
 
 /* ---------- «Повторення» ---------- */
@@ -238,15 +237,15 @@ var h='<header class="sh-head"><h1 class="sh-h1">Профіль</h1></header>'
 +pills
 +'<div class="sh-tiles">'
 +'<div class="sh-stat dark"><span class="sh-stat-ic">✔</span><b><span data-count="'+d+'">'+d+'</span><small>/'+t+'</small></b><i>тем пройдено</i></div>'
-+'<div class="sh-stat"><span class="sh-stat-ic g">%</span><b class="'+(avg===null?'e':'')+'"'+(avg===null?'':' data-count="'+avg+'" data-suf="%"')+'>'+(avg===null?'—':avg+'%')+'</b><i>середній «тест %» ('+tests+' тем)</i></div>'
-+'<div class="sh-stat"><span class="sh-stat-ic y">★</span><b class="'+(mavg===null?'e':'')+'"'+(mavg===null?'':' data-count="'+mavg+'"')+'>'+(mavg===null?'—':mavg)+'</b><i>середній бал пробників · '+mocks+' шт.</i></div>'
++'<div class="sh-stat"><span class="sh-stat-ic g">%</span><b class="'+(avg===null?'e':'')+'"'+(avg!==null?' data-count="'+avg+'" data-suf="%"':'')+'>'+(avg===null?'—':avg+'%')+'</b><i>середній «тест %» ('+tests+' тем)</i></div>'
++'<div class="sh-stat"><span class="sh-stat-ic y">★</span><b class="'+(mavg===null?'e':'')+'"'+(mavg!==null?' data-count="'+mavg+'"':'')+'>'+(mavg===null?'—':mavg)+'</b><i>середній бал пробників · '+mocks+' шт.</i></div>'
 +'<div class="sh-stat"><span class="sh-stat-ic b">↑</span><b class="'+(best?'':'e')+'"'+(best?' data-count="'+best+'"':'')+'>'+(best||'—')+'</b><i>найкращий пробник</i></div>'
 +'</div>'
 +badgesHTML()
 +'<section class="sh-sec"><h2 class="sh-sech">Налаштування</h2>'
 +'<div class="card sh-set"><h3>Тема</h3><div class="sh-seg sh-seg3">'+[['auto','Авто'],['light','Світла'],['dark','Темна']].map(function(o){ return '<button type="button" class="'+(getTheme()===o[0]?'on':'')+'" onclick="setTheme(\''+o[0]+'\')">'+o[1]+'</button>'; }).join('')+'</div></div>'
 +syncPanelHTML()
-+'<div class="card sh-set"><h3>💾 Копія даних</h3>'+backupHTML()+'</div>'+'<div class="card sh-set"><h3>🎯 План підготовки</h3><div class="sh-row2"><button type="button" class="pri" onclick="openOnboarding()">Налаштувати ціль і дату</button></div></div>'+aboutHTML()+'</section>';
++'</section>';
 return h;
 }
 

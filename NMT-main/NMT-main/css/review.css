@@ -1,0 +1,89 @@
+/* Центр повторення: єдиний стиль з оболонкою shell.css */
+.review-center{--rv-acc:var(--acc);--rv-ok:var(--ok);--rv-bad:var(--bad);--rv-r:22px;
+margin-top:0;padding:18px;scroll-margin-top:24px;border-radius:var(--r);border:none;
+background:var(--card2);box-shadow:var(--shadow)}
+
+.review-heading,.review-session-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.review-heading{margin:0 0 12px}
+.review-heading .pill{background:var(--yel);color:#14161A;font-weight:700;font-size:.74rem;padding:5px 12px;border:none}
+
+/* сегментований перемикач у стилі .sh-seg */
+.review-tabs{display:flex;gap:4px;padding:4px;background:var(--card);border:none;border-radius:999px}
+.review-center .review-tabs button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--sub);font-size:.86rem;font-weight:700;box-shadow:none;transition:background .2s,color .2s}
+.review-center .review-tabs button:hover{color:var(--ink)}
+.review-center .review-tabs [aria-selected="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+
+/* показники у стилі карток */
+.review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.review-metrics>div{position:relative;border:none;border-radius:20px;padding:14px 12px;background:var(--card);box-shadow:none}
+.review-metrics b{display:block;font-size:1.75rem;line-height:1.05;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--rv-acc)}
+.review-metrics>div:nth-child(2) b{color:var(--rv-bad)}
+.review-metrics>div:nth-child(3) b{color:var(--rv-ok)}
+.review-metrics span{display:block;font-size:.74rem;color:var(--sub);margin-top:4px;font-weight:500}
+
+/* фільтри */
+.review-filters{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px;margin-bottom:14px;padding:14px;background:var(--card);border:none;border-radius:20px}
+.review-filters label{display:flex;flex-direction:column;gap:6px;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}
+.review-filters input,.review-filters select{width:100%;min-width:0;min-height:44px;box-sizing:border-box;font:inherit;font-size:.9rem;font-weight:600;letter-spacing:0;text-transform:none;border:2px solid transparent;border-radius:14px;padding:10px 12px;background:var(--card2);color:var(--ink)}
+.review-filters input:focus,.review-filters select:focus{outline:none;border-color:var(--rv-acc)}
+.review-center>div>.meta{font-size:.78rem;line-height:1.45;padding:0 2px;margin:0 0 14px}
+
+/* кнопки */
+.review-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.review-actions button,.review-session button{min-height:42px}
+.review-center button{border:none;border-radius:999px;padding:8px 16px;font-size:.82rem;font-weight:700;background:var(--card);color:var(--ink);cursor:pointer}
+.review-center button.ok{background:var(--ok);color:#fff}
+.review-center button:disabled{opacity:.45;cursor:default}
+#reviewList>.review-actions{margin-bottom:6px}
+#reviewList>.review-actions+.meta{margin:8px 2px 12px;font-weight:600;color:var(--sub)}
+#reviewList>button{display:block;width:100%;margin-top:6px}
+
+/* список тем */
+#reviewList{display:flex;flex-direction:column;gap:10px}
+.review-item{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px 14px 18px;border:none;border-radius:20px;background:var(--card);box-shadow:none;overflow:hidden}
+.review-item::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--c,var(--rv-acc))}
+.review-item>div:first-child{min-width:0}
+.review-subject{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;color:var(--c,var(--sub));font-weight:700}
+.review-item h4{font-size:.98rem;font-weight:700;line-height:1.35;margin:4px 0 5px;overflow-wrap:anywhere;color:var(--ink)}
+.review-item h4 a{color:inherit;text-decoration:none}
+.review-item .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:0;margin:2px 0 0;font-size:.76rem;color:var(--sub)}
+.review-late{display:inline-block;color:var(--rv-bad);background:color-mix(in srgb,var(--rv-bad) 14%,transparent);border-radius:999px;padding:2px 9px;font-weight:700}
+.review-item .review-actions{flex-shrink:0}
+.review-test{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box;padding:0 14px;font-size:.82rem;font-weight:700;color:var(--acc);text-decoration:none;background:var(--card2);border:none;border-radius:999px}
+.review-empty{padding:28px 16px;text-align:center;background:var(--card);border:none;border-radius:20px}
+.review-empty b{font-size:1rem}
+.review-empty p{color:var(--sub);max-width:540px;margin:8px auto 0;line-height:1.5}
+
+/* сесія повторення */
+.review-session{max-width:780px;margin:14px auto 0;padding:18px;background:var(--card);border:none;border-radius:22px;box-shadow:none}
+.review-session h3{font-size:clamp(1.2rem,3vw,1.6rem);line-height:1.3;letter-spacing:-.02em;margin:6px 0 10px}
+.review-session>p{line-height:1.55;color:var(--sub)}
+.review-session .review-subject{font-size:.8rem;margin:0}
+.review-session progress{display:block;width:100%;height:8px;margin:14px 0 18px;border:0;border-radius:99px;overflow:hidden;background:var(--card2);accent-color:var(--rv-acc);-webkit-appearance:none;appearance:none}
+.review-session progress::-webkit-progress-bar{background:var(--card2);border-radius:99px}
+.review-session progress::-webkit-progress-value{background:var(--acc);border-radius:99px;transition:width .3s ease}
+.review-recall{background:var(--card2);padding:14px 16px;border:none;border-left:4px solid var(--acc);border-radius:16px;margin:14px 0}
+.review-recall>b{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.review-recall a{display:inline-block;margin:2px 14px 2px 0;font-weight:700;color:var(--acc);text-decoration:none}
+.review-note{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;color:var(--ink)}
+.review-session>button.ok{width:100%;min-height:48px;font-size:.95rem}
+.review-session .review-actions{margin-top:4px}
+.review-session .review-actions button{flex:1 1 160px;min-height:48px;font-size:.9rem}
+.review-session .review-actions button:not(.ok){background:var(--card2)}
+.review-session-top button{min-height:36px;padding:6px 12px;font-size:.78rem;color:var(--sub)}
+.review-session[role="status"]{text-align:center}
+
+#reviewCards>#cardBox{border:0;box-shadow:none;margin:14px 0 0;background:transparent;padding:0}
+.review-eyebrow{font-size:.68rem;letter-spacing:.12em;font-weight:800;color:var(--acc);text-transform:uppercase}
+
+@media(max-width:640px){
+.review-filters{grid-template-columns:1fr 1fr;padding:12px}
+.review-filters label:last-child{grid-column:1/-1}
+.review-item{align-items:flex-start;flex-direction:column;gap:12px;padding:14px 14px 14px 18px}
+.review-item .review-actions{width:100%}
+.review-item .review-actions>*{flex:1 1 0;justify-content:center;text-align:center}
+.review-metrics{gap:8px}
+.review-metrics>div{padding:12px 10px}
+.review-metrics b{font-size:1.5rem}
+.review-metrics span{font-size:.7rem}
+}
