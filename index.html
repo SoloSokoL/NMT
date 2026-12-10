@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Тренажер підготовки до НМТ</title>
 <meta name="description" content="Тренажер підготовки до НМТ: теми, повторення, пробні тести, прогрес">
-<meta name="theme-color" content="#3B5BDB">
+<meta name="theme-color" content="#EDF2FC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1017" media="(prefers-color-scheme: dark)">
 
 <!-- Політика безпеки: скрипти лише з цього сайту й Firebase (gstatic), без інлайн-скриптів (події обробляє js/events.js);
      з'єднання лише з Firestore. Якщо щось перестало працювати — відкрий консоль браузера: порушення CSP видно там.
@@ -24,10 +25,11 @@
 <!-- Основний шрифт — системний San Francisco (на iPhone/iPad/Mac), на інших пристроях — Inter із кирилицею. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/review.css">
+<link rel="stylesheet" href="css/shell.css">
 
 <!-- defer: сторінка показується одразу, скрипти виконуються після розбору HTML суворо за порядком.
      Порядок важливий: Firebase → дані → стан → події → ядро → функції → синхронізація → запуск. -->
@@ -45,6 +47,7 @@
 <script defer src="js/sync.js"></script>
 <script defer src="js/ai.js"></script>
 <script defer src="js/review.js"></script>
+<script defer src="js/shell.js"></script>
 <script defer src="js/app.js"></script>
 </head>
 <body>

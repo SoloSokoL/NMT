@@ -6,7 +6,7 @@
    – код синхронізації створюється криптографічним генератором (12 символів, ≈60 біт) замість Math.random() (6 символів);
    – якщо SDK Firebase не завантажився (немає мережі), після появи інтернету він докантажується й синхронізація підключається. */
 var FIREBASE_CONFIG = {
-apiKey: "AIzaSyAynY9aCL3XZMsNlmzyXsn5k59bfqEYjvA",
+apiKey: "[REDACTED-SECRET]",
 authDomain: "nmt-tracker-f1957.firebaseapp.com",
 projectId: "nmt-tracker-f1957",
 storageBucket: "nmt-tracker-f1957.firebasestorage.app",
@@ -150,6 +150,8 @@ setSync('ok'); cb(snap.exists?snap.data():null);
 function applySyncCode(){
 var inp=document.getElementById('syncCodeInput');
 var code=(inp.value||'').trim();
+// Згенеровані коди — 12 великих літер/цифр; якщо їх набрано з малих (клавіатура телефона), приводимо до великих. Старі короткі коди не чіпаємо.
+if(/^[A-HJ-NP-Za-hj-np-z2-9]{12}$/.test(code)) code=code.toUpperCase();
 var st=document.getElementById('syncStatusMsg');
 if(!code) return;
 if(!validSyncCode(code)){ if(st) st.textContent='Некоректний код: без «/», не довший за 100 символів.'; return; }
@@ -183,7 +185,7 @@ if(!db){
 if(SYNC.why==='config') h+='<span class="meta" style="padding-left:0">☁️ Хмарна синхронізація вимкнена. Щоб прогрес бачило на всіх пристроях — впиши свій Firebase-конфіг у файл (див. FIREBASE_CONFIG на початку коду). Без цього прогрес зберігається лише в пам\'яті цього браузера.</span>';
 else h+='<span class="meta" id="syncStatusMsg" style="padding-left:0">'+esc(syncStatusText())+'</span>';
 } else {
-h+='<input id="syncCodeInput" placeholder="код синхронізації" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(code)+'">'
+h+='<input id="syncCodeInput" placeholder="код синхронізації" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="'+esc(code)+'">'
 +'<button type="button" onclick="applySyncCode()">Підключити</button>'
 +'<button type="button" onclick="genSyncCode()">Створити новий код</button>'
 +'<span id="syncStatusMsg" class="meta" style="padding-left:0">'+esc(syncStatusText())+'</span>';

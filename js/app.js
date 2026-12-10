@@ -5,7 +5,7 @@ var artifactCap = null;
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function todayStr(){ var d=new Date(); return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'); }
 function render(){
-var overallDone=0, overallTotal=0, subjHtml='';
+var overallDone=0, overallTotal=0, subjHtml=''; SUBJ_HTML={};
 ORDER.forEach(function(subj){
 var m=META[subj], list=TOPICS[subj], st=STATE[subj]||{};
 var done=0;
@@ -17,6 +17,7 @@ var SUBJ_ICON={math:'📐',ukr:'🔤',hist:'🏛️',eng:'💬'};
 subjHtml+='<h2>'+SUBJ_ICON[subj]+' '+m.name+'</h2>';
 subjHtml+='<p class="meta">'+done+'/'+list.length+' · ≈'+m.time+'</p>';
 subjHtml+='<div class="bar"><i style="width:'+pct+'%"></i></div>';
+subjHtml+='<!--@mock-->';
 var mocks=STATE.mockLog[subj]||[];
 subjHtml+='<div class="mock" id="mock-'+subj+'"><h3>Пробні тести</h3><form onsubmit="return addMock(event,\''+subj+'\')"><input type="number" min="0" max="200" placeholder="бал" required id="mi-'+subj+'"><button type="submit">Додати</button></form>';
 if(mocks.length){
@@ -28,6 +29,7 @@ subjHtml+='<p class="meta" style="padding-left:0">Ще немає записів
 }
 subjHtml+=trendHTML(mocks,m.color)+statsHTML(subj,mocks);
 subjHtml+='</div>';
+subjHtml+='<!--@links-->';
 if(subj==='math'){
 subjHtml+='<p class="meta" style="padding-left:0">🔢 Повні варіанти НМТ: <a href="'+MATH_TAG_BASE+'nmt.html" target="_blank" rel="noopener">тренувальні 2027</a> · <a href="'+MATH_TAG_BASE+'846/" target="_blank" rel="noopener">НМТ 2026, 1 сесія</a> · <a href="'+MATH_TAG_BASE+'847/" target="_blank" rel="noopener">2 сесія</a></p>';
 }
@@ -35,6 +37,7 @@ if(subj==='eng'){
 subjHtml+='<p class="meta" style="padding-left:0">Формат НМТ-2026: 32 завдання, 32 бали, 60 хв — 11 на відповідність (читання), 5 з вибором відповіді (читання), 16 на заповнення пропусків (граматика й лексика).</p>';
 subjHtml+='<p class="meta" style="padding-left:0">🔢 Тести НМТ: <a href="'+FULL.ePR+'" target="_blank" rel="noopener">тренувальні 2027 (8 варіантів)</a> · '+[1,2,3,4,5,6,7,8].map(function(n){return '<a href="'+FULL['eV'+n]+'" target="_blank" rel="noopener">№'+n+'</a>';}).join(' ')+' · <a href="'+FULL.eT1+'" target="_blank" rel="noopener">НМТ 2026, 1 сесія</a> · <a href="'+FULL.eT2+'" target="_blank" rel="noopener">2 сесія</a> · <a href="'+FULL.eDEMO+'" target="_blank" rel="noopener">демо 2026</a> · <a href="'+FULL.eRQ+'" target="_blank" rel="noopener">10 випадкових завдань</a></p>';
 }
+subjHtml+='<!--@rows-->';
 var seq=0;
 BLOCKS[subj].forEach(function(block){
 subjHtml+='<div class="block-h">'+esc(block.t)+'</div>';
@@ -112,31 +115,9 @@ subjHtml+='<div class="row'+(isDue(d)?' due':'')+'" id="r-'+subj+'-'+i+'" data-t
 });
 });
 subjHtml+='</div>';
+SUBJ_HTML[subj]=subjHtml; subjHtml='';
 });
-var wd0=(new Date().getDay()+6)%7;
-if(ORDER.indexOf(UI.sub)<0) UI.sub=((SCHED[wd0]||[])[0])||ORDER[0];
-subjHtml='<div class="subjects-grid" data-active="'+UI.sub+'">'+subjHtml+'</div>';
-var wkH=weekHTML();
-var overallPct=Math.round(overallDone/overallTotal*100);
-var html='<div class="wrap">'
-+'<header class="top"><div class="top-t"><h1>Тренажер підготовки до НМТ</h1><p class="intro">Онови позначки після кожного заняття.</p></div>'+syncBarHTML()+'</header>'
-+'<section class="sec sec-now">'+nowHTML()+rhythmHTML()+(UI.wkAuto?wkH:'')+'</section>'
-+'<section class="sec"><h2 class="sec-h">План і повторення</h2>'+dashHTML()+reviewHTML()+'</section>'
-+'<section class="sec"><h2 class="sec-h">Інструменти</h2><div class="toolgrid">'+weakHTML()+(UI.wkAuto?'':wkH)+aiBoxHTML()+dynHTML()+'</div></section>'
-+'<section class="sec sec-subj"><h2 class="sec-h">Предмети</h2>'
-+'<div class="overall"><p class="meta">Загальний прогрес: '+overallDone+'/'+overallTotal+' ('+overallPct+'%)</p><div class="bar"><i style="width:'+overallPct+'%"></i></div>'+navHTML()+'</div>'
-+toolbarHTML()
-+subjHtml+'</section>'
-+'<footer class="foot"><details class="legend-d"><summary>Умовні позначки</summary><ul class="legend">'
-+'<li><span class="ic">📖</span> стаття з теорією</li>'
-+'<li><span class="ic">▶️</span> відеоурок (пряме посилання або пошук на YouTube за назвою теми)</li>'
-+'<li><span class="ic">🔢</span> тестування-пробник НМТ (математика — добірка osvita.ua за темою; укр. мова й історія — osvita.ua; англійська — добірка тестів і повні варіанти)</li>'
-+'<li>з математики, укр. мови та історії показані й стаття, й відео: тьмяна іконка — другорядний варіант (для тем з чітким алгоритмом/правилом — спочатку стаття; для наочних або щільних тем — спочатку відео; для найскладніших тем обидва однаково яскраві)</li>'
-+'<li><span class="ic">🏁</span> підсумковий тест блоку (математика): набір тематичних добірок по всіх темах блоку — пройди їх по черзі для закріплення</li>'
-+'<li>🟢🟡🔴 крапка — впевненість у темі (клік: 🟢 → 🟡 → 🔴 → без оцінки → знову 🟢). Поле «тест %» ставить її саме: ≥80 → 🟢, 50–79 → 🟡, &lt;50 → 🔴; слабкі теми повторюються вдвічі частіше й потрапляють у «Слабкі теми», а теми з результатом ≥80% — вдвічі рідше</li></ul></details></footer>'
-+'</div>';
-document.getElementById('app').innerHTML=hx(html);
-afterRender();
+shellRender();
 }
 
 function noteChange(subj,i,val){
