@@ -144,6 +144,7 @@ var before=forecast(subj).v;
 var se=document.getElementById('ms-'+subj), ee=document.getElementById('me-'+subj);
 logMock(subj,val,{src:se?se.value:'',errs:ee&&ee.value!==''?+ee.value:undefined});
 render();
+if(_lsLoadErr&&typeof toast==='function') toast('⚠️ Локальний запис пошкоджено — завантажено чистий стан (копію збережено).','err');
 persist();
 if(typeof mockToast==='function') mockToast(subj,before);
 return false;
@@ -155,13 +156,21 @@ var e=a.splice(idx,1)[0];
 STATE.del=STATE.del||{}; if(e&&e.id) STATE.del[e.id]=Date.now();
 STATE.lupd=Date.now();
 render();
+if(_lsLoadErr&&typeof toast==='function') toast('⚠️ Локальний запис пошкоджено — завантажено чистий стан (копію збережено).','err');
 persist();
 }
 
+var _lsSaveErr=false, _lsLoadErr=false;
 function persist(){
 try{
 localStorage.setItem('nmt-tracker-state', JSON.stringify(STATE));
-}catch(e){}
+_lsSaveErr=false;
+}catch(e){
+if(!_lsSaveErr){
+_lsSaveErr=true;
+if(typeof toast==='function') toast('⚠️ Не вдалося зберегти прогрес у пам\'ять браузера. Збережи копію даних.','err');
+}
+}
 cloudSave();
 }
 
@@ -169,7 +178,14 @@ function loadSaved(){
 try{
 var raw=localStorage.getItem('nmt-tracker-state');
 return raw?JSON.parse(raw):null;
-}catch(e){ return null; }
+}catch(e){
+_lsLoadErr=true;
+try{
+var bad=localStorage.getItem('nmt-tracker-state');
+if(bad) localStorage.setItem('nmt-tracker-state-corrupt',bad);
+}catch(e2){}
+return null;
+}
 }
 
 function init(state){
@@ -180,12 +196,14 @@ norm();
 if(typeof seedStarterCards==='function') seedStarterCards(false);
 initFirebase();
 render();
+if(_lsLoadErr&&typeof toast==='function') toast('⚠️ Локальний запис пошкоджено — завантажено чистий стан (копію збережено).','err');
 var code=getSyncCode();
 if(db&&code){
 cloudLoad(code,function(remote){
 if(remote){
 STATE=mergeState(STATE,remote); norm();
 render();
+if(_lsLoadErr&&typeof toast==='function') toast('⚠️ Локальний запис пошкоджено — завантажено чистий стан (копію збережено).','err');
 }
 });
 }

@@ -18,8 +18,26 @@ export default {
 
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
+    const origin = req.headers.get('Origin');
+    if (env.ALLOW_ORIGIN && env.ALLOW_ORIGIN !== '*' && origin !== env.ALLOW_ORIGIN) return json({ error: 'origin' }, 403);
     if (!env.APP_TOKEN || req.headers.get('x-app-token') !== env.APP_TOKEN) return json({ error: 'forbidden' }, 403);
     if (!env.GEMINI_API_KEY) return json({ error: 'no GEMINI_API_KEY' }, 500);
+
+    // Базовий rate limit на IP за хвилину через Cache API (працює без додаткових прив'язок KV/DO)
+    const limit = Math.max(1, parseInt(env.RATE_LIMIT_PER_MIN, 10) || 30);
+    try {
+      if (typeof caches !== 'undefined' && caches.default) {
+        const ip = (req.headers.get('cf-connecting-ip') || 'unknown').replace(/[^\w.:-]/g, '');
+        const bucket = Math.floor(Date.now() / 60000);
+        const rlReq = new Request('https://rate-limit.internal/' + ip + '/' + bucket);
+        const hit = await caches.default.match(rlReq);
+        const count = hit ? (parseInt(await hit.text(), 10) || 0) : 0;
+        if (count >= limit) return json({ error: 'rate' }, 429);
+        await caches.default.put(rlReq, new Response(String(count + 1), {
+          headers: { 'Cache-Control': 'max-age=60' }
+        }));
+      }
+    } catch (e) {}
 
     let body;
     try { body = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }

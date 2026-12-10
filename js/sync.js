@@ -139,7 +139,9 @@ tx.set(ref,JSON.parse(JSON.stringify(out)));
 .catch(function(e){ setSync('err',syncErrText(e)); })
 .then(function(){ _busy=false; if(_again){ _again=false; cloudSave(); } });
 }
-window.addEventListener('pagehide',function(){ if(_cs){ clearTimeout(_cs); _cs=null; var c=getSyncCode(); if(db&&c&&validSyncCode(c)) cloudPush(c); } });
+function flushCloudSync(){ if(_cs){ clearTimeout(_cs); _cs=null; var c=getSyncCode(); if(db&&c&&validSyncCode(c)) cloudPush(c); } }
+window.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') flushCloudSync(); });
+window.addEventListener('pagehide',flushCloudSync);
 // cb(дані | null, помилка). null без помилки означає «документа ще немає».
 function cloudLoad(code,cb){
 if(!db){ cb(null); return; }
