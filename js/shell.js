@@ -186,7 +186,9 @@ var h='<section class="sh-hero"><div class="sh-hero-top"><span class="sh-kicker"
 if(avg===null){
 h+='<div class="sh-fc"><b class="e">—</b><span>Познач пройдені теми або додай бал пробника — тут з\'явиться прогноз</span></div>';
 } else {
-h+='<div class="sh-fc"><b data-count="'+avg+'">'+avg+'</b><span>'+(fa.approx?'орієнтовно, за темами й пробниками':'за пробниками й темами')+(avg>=goal?' · ціль досягнуто 🎉':' · до цілі '+(goal-avg))+'</span></div>';
+var reached=avg>=goal;
+var badge='<em class="sh-fc-pill'+(reached?' ok':'')+'">'+(reached?'Ціль досягнуто 🎉':'До цілі: '+(goal-avg)+' б.')+'</em>';
+h+='<div class="sh-fc"><div class="sh-fc-row"><b data-count="'+avg+'">'+avg+'</b>'+badge+'</div><span>'+(fa.approx?'орієнтовно, за темами й пробниками':'за пробниками й темами')+'</span></div>';
 }
 h+='<div class="sh-track" aria-hidden="true"><i style="width:'+(avg===null?0:pos(avg))+'%"></i><u style="left:'+pos(goal)+'%"></u></div><div class="sh-goal" style="margin-left:'+Math.max(0,Math.min(78,pos(goal)-10))+'%">Ціль '+goal+'</div>';
 h+=goalChipsHTML();
@@ -201,8 +203,7 @@ return '<header class="sh-head"><h1 class="sh-h1">Смарт</h1></header>'
 +pathHTML()
 +'<section class="sh-sec"><h2 class="sh-sech">Сьогоднішня місія</h2>'+nowHTML()+'</section>'
 +'<section class="sh-sec"><h2 class="sh-sech">План</h2>'+rhythmHTML()+dashHTML()+'</section>'
-+'<section class="sh-sec"><h2 class="sh-sech">Аналітика</h2><div class="toolgrid">'+weakHTML()+weekHTML()+dynHTML()+'</div></section>'
-+'<section class="sh-sec"><h2 class="sh-sech">Помічник</h2><div class="toolgrid">'+aiBoxHTML()+'</div></section>';
++'<section class="sh-sec"><h2 class="sh-sech">Аналітика</h2><div class="toolgrid">'+weakHTML()+weekHTML()+dynHTML()+'</div></section>';
 }
 
 /* ---------- «Повторення» ---------- */
@@ -223,6 +224,71 @@ h+='<div class="sh-row2"><input id="syncCodeInput" type="text" placeholder="ко
 }
 return h+'</section>';
 }
+function weekStreakHTML(){
+var names=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'], now=new Date(), dow=(now.getDay()+6)%7;
+var act=STATE.act||{}, active=0, cells='', i;
+for(i=0;i<7;i++){
+var t=dayStart(now.getTime(),i-dow), on=(+act[isoDay(t)]||0)>0, isToday=i===dow, fut=i>dow;
+if(on) active++;
+cells+='<div class="sh-wd'+(on?' on':'')+(isToday?' today':'')+(fut?' fut':'')+'">'
++'<i>'+(on?'🔥':'')+'</i><span>'+names[i]+'</span></div>';
+}
+return '<section class="sh-week"><div class="sh-week-h"><b>Тижнева серія</b><span>'+active+' з 7 дн.</span></div><div class="sh-week-row">'+cells+'</div></section>';
+}
+function profileScoreChartHTML(subs,pf){
+var pts=[], sColor=(pf!=='all'&&META[pf])?META[pf].color:'#FF6B4A';
+if(pf!=='all'){
+(STATE.mockLog[pf]||[]).forEach(function(e){ if(isFinite(+e.score)&&e.ts) pts.push({t:e.ts,v:+e.score}); });
+} else {
+var all=[];
+subs.forEach(function(s){ (STATE.mockLog[s]||[]).forEach(function(e){ if(isFinite(+e.score)&&e.ts) all.push({s:s,t:e.ts,v:+e.score}); }); });
+all.sort(function(a,b){ return a.t-b.t; });
+var last={};
+all.forEach(function(e){
+last[e.s]=e.v;
+var keys=Object.keys(last), sum=0;
+keys.forEach(function(k){ sum+=last[k]; });
+pts.push({t:e.t,v:Math.round(sum/keys.length)});
+});
+}
+pts.sort(function(a,b){ return a.t-b.t; });
+if(pts.length>12) pts=pts.slice(-12);
+var delta=pts.length>=2?(pts[pts.length-1].v-pts[0].v):null;
+var badge=delta===null?(pts.length?pts[0].v+' б.':'немає даних'):((delta>=0?'+':'')+delta+' б.');
+var h='<section class="sh-pchart"><div class="sh-pchart-h"><b>Прогрес середнього балу</b><span class="sh-pchart-b'+(delta!==null&&delta>0?' up':'')+'">'+esc(badge)+'</span></div>';
+if(!pts.length){
+return h+'<p class="sh-pchart-e">Додай бали пробників у предметах, щоб побачити графік зростання.</p></section>';
+}
+var W=460, H=152, L=34, R=14, T=14, B=24;
+var vals=pts.map(function(p){ return p.v; });
+var lo=Math.min(100,Math.floor((Math.min.apply(null,vals)-10)/25)*25), hi=200;
+lo=Math.max(100,lo); if(hi-lo<50) lo=150;
+var tmin=pts[0].t, tmax=pts[pts.length-1].t;
+if(tmin===tmax){ tmin-=DAY; tmax+=DAY; }
+function X(idx){ return pts.length===1?(L+(W-L-R)/2):(L+idx/(pts.length-1)*(W-L-R)); }
+function Y(v){ return T+(1-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo))*(H-T-B); }
+var sv='<svg viewBox="0 0 '+W+' '+H+'" class="sh-pchart-svg" role="img" aria-label="Прогрес середнього балу">';
+[100,150,200].forEach(function(g){
+if(g<lo||g>hi) return;
+var y=Y(g).toFixed(1);
+sv+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" class="sh-pgrid-l"/><text x="'+(L-6)+'" y="'+(+y+3.5).toFixed(1)+'" text-anchor="end" class="sh-pgrid-t">'+g+'</text>';
+});
+if(pts.length>1){
+var poly=pts.map(function(p,i){ return X(i).toFixed(1)+','+Y(p.v).toFixed(1); }).join(' ');
+var area=X(0).toFixed(1)+','+(H-B)+' '+poly+' '+X(pts.length-1).toFixed(1)+','+(H-B);
+sv+='<polygon fill="'+sColor+'" fill-opacity=".10" points="'+area+'"/>';
+sv+='<polyline fill="none" stroke="'+sColor+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="'+poly+'"/>';
+}
+pts.forEach(function(p,i){
+var cx=X(i).toFixed(1), cy=Y(p.v).toFixed(1);
+sv+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="'+sColor+'" stroke="var(--card2)" stroke-width="1.8"><title>'+fmtDM(p.t)+': '+p.v+'</title></circle>';
+if(i===0||i===pts.length-1||(pts.length>4&&i===Math.floor(pts.length/2))){
+sv+='<text x="'+cx+'" y="'+(H-6)+'" text-anchor="'+(i===0&&pts.length>1?'start':i===pts.length-1&&pts.length>1?'end':'middle')+'" class="sh-pgrid-t">'+fmtDM(p.t)+'</text>';
+}
+});
+sv+='</svg>';
+return h+sv+'</section>';
+}
 function profileHTML(){
 var pf=UI.pf, subs=pf==='all'?ORDER:[pf];
 var d=0,t=0,tests=0,sum=0,mocks=0,best=0,msum=0,mn=0;
@@ -233,20 +299,26 @@ var v=mockScores(s); mocks+=v.length; v.forEach(function(z){ msum+=z; mn++; if(z
 var avg=tests?Math.round(sum/tests):null, mavg=mn?Math.round(msum/mn):null;
 var name=getName(), shown=name||'Учень', code=getSyncCode();
 var pills='<div class="sh-pills" role="tablist">'+[['all','Загальна']].concat(ORDER.map(function(s){ return [s,META[s].name.split(' ')[0]]; })).map(function(o){ return '<button type="button" role="tab" aria-selected="'+(pf===o[0])+'" class="'+(pf===o[0]?'on':'')+'" onclick="setPf(\''+o[0]+'\')">'+esc(o[1])+'</button>'; }).join('')+'</div>';
+var icChk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>';
+var icAim='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
+var icBook='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2z"/></svg>';
+var icTrophy='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4a2 2 0 0 1-2-2V5h4"/><path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 4h12v6a6 6 0 0 1-12 0z"/><path d="M12 16v4"/><path d="M8 20h8"/></svg>';
 var h='<header class="sh-head"><h1 class="sh-h1">Профіль</h1></header>'
 +'<section class="sh-me"><div class="sh-ava" aria-hidden="true">'+esc(shown.charAt(0).toUpperCase())+'</div><div class="sh-me-t"><input class="sh-name" type="text" value="'+esc(name)+'" placeholder="Як тебе звати?" maxlength="30" aria-label="Ім\'я" autocomplete="off" oninput="setName(this.value,1)" onchange="setName(this.value)"><span>'+(code&&db?'☁️ підключено до хмари':'збережено в цьому браузері')+'</span></div><div class="sh-streak">🔥<b data-count="'+streak()+'">'+streak()+'</b><i>днів поспіль</i></div></section>'
++weekStreakHTML()
 +pills
-+'<div class="sh-tiles">'
-+'<div class="sh-stat dark"><span class="sh-stat-ic">✔</span><b><span data-count="'+d+'">'+d+'</span><small>/'+t+'</small></b><i>тем пройдено</i></div>'
-+'<div class="sh-stat"><span class="sh-stat-ic g">%</span><b class="'+(avg===null?'e':'')+'">'+(avg===null?'—':avg+'%')+'</b><i>середній «тест %» ('+tests+' тем)</i></div>'
-+'<div class="sh-stat"><span class="sh-stat-ic y">★</span><b class="'+(mavg===null?'e':'')+'">'+(mavg===null?'—':mavg)+'</b><i>середній бал пробників · '+mocks+' шт.</i></div>'
-+'<div class="sh-stat"><span class="sh-stat-ic b">↑</span><b class="'+(best?'':'e')+'">'+(best||'—')+'</b><i>найкращий пробник</i></div>'
++'<div class="sh-pgrid">'
++'<div class="sh-pcell"><span class="sh-pic g">'+icChk+'</span><b><span data-count="'+d+'">'+d+'</span><small>/'+t+'</small></b><i>тем засвоєно</i></div>'
++'<div class="sh-pcell"><span class="sh-pic b">'+icAim+'</span><b class="'+(avg===null?'e':'')+'"'+(avg!==null?' data-count="'+avg+'" data-suf="%"':'')+'>'+(avg===null?'—':avg+'%')+'</b><i>середній «тест %» ('+tests+' тем)</i></div>'
++'<div class="sh-pcell"><span class="sh-pic o">'+icBook+'</span><b class="'+(mavg===null?'e':'')+'"'+(mavg!==null?' data-count="'+mavg+'"':'')+'>'+(mavg===null?'—':mavg)+'</b><i>середній бал пробників · '+mocks+' шт.</i></div>'
++'<div class="sh-pcell"><span class="sh-pic p">'+icTrophy+'</span><b class="'+(best?'':'e')+'"'+(best?' data-count="'+best+'"':'')+'>'+(best||'—')+'</b><i>найкращий пробник</i></div>'
 +'</div>'
++profileScoreChartHTML(subs,pf)
 +badgesHTML()
 +'<section class="sh-sec"><h2 class="sh-sech">Налаштування</h2>'
 +'<div class="card sh-set"><h3>Тема</h3><div class="sh-seg sh-seg3">'+[['auto','Авто'],['light','Світла'],['dark','Темна']].map(function(o){ return '<button type="button" class="'+(getTheme()===o[0]?'on':'')+'" onclick="setTheme(\''+o[0]+'\')">'+o[1]+'</button>'; }).join('')+'</div></div>'
 +syncPanelHTML()
-+'<div class="card sh-set"><h3>💾 Копія даних</h3>'+backupHTML()+'</div>'+'<div class="card sh-set"><h3>🎯 План підготовки</h3><div class="sh-row2"><button type="button" class="pri" onclick="openOnboarding()">Налаштувати ціль і дату</button></div></div>'+aboutHTML()+'</section>';
++'</section>';
 return h;
 }
 

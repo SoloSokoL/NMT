@@ -78,12 +78,12 @@ html[data-theme=dark] .sh-tabbar .sh-pill{background:color-mix(in srgb,var(--acc
 
 /* ---------- досягнення ---------- */
 .sh-cnt{font-size:.8rem;font-weight:700;color:var(--sub);margin-left:6px}
-.sh-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.sh-bd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px 12px;border-radius:20px;background:var(--card2);box-shadow:var(--shadow-sm);text-align:center;opacity:.55;filter:grayscale(.7)}
-.sh-bd.ok{opacity:1;filter:none;box-shadow:var(--shadow)}
-.sh-bd span{font-size:1.8rem;line-height:1}
-.sh-bd b{font-size:.8rem;font-weight:800}
-.sh-bd i{font-style:normal;font-size:.68rem;color:var(--sub);line-height:1.25}
+.sh-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.sh-bd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 7px 10px;border-radius:18px;background:var(--card2);border:1px solid transparent;box-shadow:var(--shadow-sm);text-align:center;opacity:.48;filter:grayscale(.8)}
+.sh-bd.ok{opacity:1;filter:none;border-color:color-mix(in srgb,var(--acc) 26%,var(--line));box-shadow:var(--shadow)}
+.sh-bd span{font-size:1.55rem;line-height:1}
+.sh-bd b{font-size:.76rem;font-weight:800}
+.sh-bd i{font-style:normal;font-size:.66rem;color:var(--sub);line-height:1.25}
 .sh-about .meta{margin:6px 0}
 .sh-about .sh-ver{font-size:.7rem;opacity:.7}
 button.dk.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
@@ -163,6 +163,68 @@ html[data-theme=dark]{color-scheme:dark}
 /* форма пробника */
 .mock{padding:16px;border-radius:var(--r);background:var(--card2);box-shadow:var(--shadow-sm);border:none}
 .mock h3{margin:0 0 4px;font-size:1.05rem;font-weight:800}
+
+/* ===== v2.3: посилений hero, тижнева серія, стильний прогрес (2x2 + графік), темний контраст ===== */
+.sh-fc-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px}
+.sh-fc-pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;font-style:normal;font-size:.76rem;font-weight:800;background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px)}
+.sh-fc-pill.ok{background:rgba(47,158,68,.88);color:#fff}
+
+.sh-week{margin:0 0 14px;padding:13px 15px;border-radius:22px;background:var(--card2);box-shadow:var(--shadow-sm)}
+.sh-week-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:.84rem}
+.sh-week-h b{font-weight:800;color:var(--ink)}
+.sh-week-h span{font-size:.76rem;font-weight:700;color:var(--sub)}
+.sh-week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.sh-wd{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sh-wd i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.92rem;background:var(--card);border:1.5px solid var(--line);transition:transform .18s}
+.sh-wd.on i{background:color-mix(in srgb,#FF7A33 16%,var(--card2));border-color:#FF7A33}
+.sh-wd.today i{box-shadow:0 0 0 2px var(--acc)}
+.sh-wd.fut{opacity:.45}
+.sh-wd span{font-size:.68rem;font-weight:700;color:var(--sub)}
+.sh-wd.today span{color:var(--acc)}
+
+.sh-pgrid{display:grid;grid-template-columns:1fr 1fr;margin:0 0 14px;border-radius:26px;background:var(--card2);box-shadow:var(--shadow);overflow:hidden}
+.sh-pcell{display:flex;flex-direction:column;align-items:flex-start;padding:18px 16px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sh-pcell:nth-child(2n){border-right:none}
+.sh-pcell:nth-child(n+3){border-bottom:none}
+.sh-pic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;margin-bottom:12px}
+.sh-pic svg{width:19px;height:19px;display:block}
+.sh-pic.g{background:#EAF7DF;color:#2F9E44}
+.sh-pic.b{background:#E6F0FF;color:#3672E0}
+.sh-pic.o{background:#FFF1DE;color:#D97706}
+.sh-pic.p{background:#ECEFF9;color:#5B5FC7}
+.sh-pcell b{font-size:1.75rem;line-height:1.05;font-weight:800;letter-spacing:-.035em;color:var(--ink)}
+.sh-pcell b small{font-size:.95rem;font-weight:700;color:var(--sub);margin-left:1px;letter-spacing:0}
+.sh-pcell b.e{color:var(--sub);opacity:.5}
+.sh-pcell i{margin-top:4px;font-style:normal;font-size:.76rem;line-height:1.3;color:var(--sub)}
+@media(min-width:900px){
+.sh-pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sh-pcell{border-bottom:none;border-right:1px solid var(--line)}
+.sh-pcell:nth-child(2n){border-right:1px solid var(--line)}
+.sh-pcell:last-child{border-right:none}
+}
+
+.sh-pchart{margin:0 0 24px;padding:16px 18px 14px;border-radius:26px;background:var(--card2);box-shadow:var(--shadow)}
+.sh-pchart-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sh-pchart-h b{font-size:.96rem;font-weight:800;color:var(--ink)}
+.sh-pchart-b{padding:4px 10px;border-radius:999px;background:var(--card);font-size:.74rem;font-weight:800;color:var(--sub)}
+.sh-pchart-b.up{background:color-mix(in srgb,var(--ok) 15%,var(--card2));color:var(--ok)}
+.sh-pchart-e{margin:6px 0 2px;font-size:.8rem;color:var(--sub)}
+.sh-pchart-svg{width:100%;height:auto;display:block}
+.sh-pgrid-l{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+.sh-pgrid-t{fill:var(--sub);font-size:10px;font-weight:600}
+
+html[data-theme=dark] .sh-pic.g{background:rgba(47,158,68,.18);color:#5CD675}
+html[data-theme=dark] .sh-pic.b{background:rgba(91,147,255,.18);color:#7AABFF}
+html[data-theme=dark] .sh-pic.o{background:rgba(245,158,11,.18);color:#FBBF24}
+html[data-theme=dark] .sh-pic.p{background:rgba(139,92,246,.20);color:#A78BFA}
+html[data-theme=dark] :is(#app .card,.sh-pgrid,.sh-pchart,.sh-week,.sh-bd,.sh-sc,.sh-total){border:1px solid var(--line)}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme=light]) .sh-pic.g{background:rgba(47,158,68,.18);color:#5CD675}
+:root:not([data-theme=light]) .sh-pic.b{background:rgba(91,147,255,.18);color:#7AABFF}
+:root:not([data-theme=light]) .sh-pic.o{background:rgba(245,158,11,.18);color:#FBBF24}
+:root:not([data-theme=light]) .sh-pic.p{background:rgba(139,92,246,.20);color:#A78BFA}
+:root:not([data-theme=light]) :is(#app .card,.sh-pgrid,.sh-pchart,.sh-week,.sh-bd,.sh-sc,.sh-total){border:1px solid var(--line)}
+}
 .mock-hint{margin:0 0 12px!important;padding:0!important}
 .mock-form{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;align-items:end}
 .mock-form label{display:flex;flex-direction:column;gap:4px;font-size:.72rem;font-weight:700;color:var(--sub)}
