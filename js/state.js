@@ -270,10 +270,11 @@ if(!e||typeof e!=='object') return;
 var c={}, f; for(f in e) c[f]=e[f];
 if(!c.ts) c.ts=parseDM(fixDate(c.date))||0;
 if(!c.id){ var key=String(c.date||'')+'-'+c.score; cnt[key]=(cnt[key]||0)+1; c.id='L'+s+'-'+key+'-'+cnt[key]; }
-// у запису лишаються лише id, date, ts, score, errs — і лише чисел/безпечних рядків
+// у запису лишаються лише id, date, ts, score, errs, src — і лише чисел/безпечних рядків
 var sc=fnum(c.score); if(sc===undefined||c.score===''||c.score===null) return;
 var n={id:safeId(c.id),date:fixDate(c.date),ts:fnum(c.ts)||0,score:sc};
 if(c.errs!==undefined&&c.errs!==null&&c.errs!==''&&fnum(c.errs)!==undefined) n.errs=+c.errs;
+if(typeof c.src==='string'&&/^[\w.\- ]{1,24}$/.test(c.src)) n.src=c.src;
 n._k=k; out.push(n);
 });
 out.sort(function(a,b){ return ((a.ts||0)-(b.ts||0))||(a._k-b._k); });

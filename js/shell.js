@@ -158,9 +158,9 @@ h+='<div class="sh-tiles2"><button type="button" class="sh-tile" onclick="shellG
 h+=toolbarHTML();
 h+='<div class="sh-rows" style="--c:'+m.color+'">'+pt.rows+'</div>';
 h+='<details class="legend-d sh-legend"><summary>Умовні позначки</summary><ul class="legend">'
-+'<li><span class="ic">📖</span> стаття з теорією</li>'
-+'<li><span class="ic">▶️</span> відеоурок</li>'
-+'<li><span class="ic">🔢</span> тест-пробник НМТ</li>'
++'<li><span class="ic">'+li('book')+'</span> стаття з теорією</li>'
++'<li><span class="ic">'+li('play')+'</span> відеоурок</li>'
++'<li><span class="ic">'+li('test')+'</span> тест-пробник НМТ</li>'
 +'<li><span class="ic">🏁</span> підсумковий тест блоку (математика)</li>'
 +'<li>🟢🟡🔴 крапка — впевненість у темі (клік змінює). Поле «тест %» ставить її саме: ≥80 → 🟢, 50–79 → 🟡, &lt;50 → 🔴; слабкі теми повторюються частіше.</li>'
 +'<li>Тьмяна іконка — другорядний варіант (спочатку інша).</li></ul></details>';

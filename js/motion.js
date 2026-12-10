@@ -117,3 +117,11 @@ function mockToast(subj,before){
 var after=forecast(subj).v; if(after===null) return;
 toast('📝 Пробник збережено · прогноз '+after+(before!==null&&after!==before?' ('+(after>before?'+':'')+(after-before)+')':'')+' · ціль '+goalEff(subj)); buzz(12);
 }
+
+/* ---------- «Повторив ✓» → підтвердження й коли наступне повторення ---------- */
+var _reviewTopicBase=reviewTopic;
+reviewTopic=function(s,i,ok){
+_reviewTopicBase(s,i,ok);
+var x=dueIn(ST(s,i)); buzz(10);
+toast(ok?'🔁 Повторено'+(x>0?' · наступний раз через '+x+' '+pl(x,['день','дні','днів']):''):'Позначено: треба закріпити');
+};

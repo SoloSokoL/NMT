@@ -135,3 +135,51 @@ button.dk.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var
 
 /* ---------- десктоп ---------- */
 @media(min-width:900px){.sh-pr{grid-template-columns:110px 1fr 72px}.sh-badges{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}}
+
+/* ===== v2.1: єдиний вигляд, значки тем, форма пробника ===== */
+/* Чорні квадрати: елементи форм мають слідувати ТЕМІ САЙТУ, а не темі системи */
+:root,html[data-theme=light]{color-scheme:light}
+html[data-theme=dark]{color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}}
+#app input[type=checkbox]{accent-color:var(--c,var(--acc))}
+
+/* значки біля тем: одна «сім'я» — однаковий розмір, колір за типом */
+.row-main .lnk,.row-main a.lnk{width:34px;height:34px;border-radius:12px;background:color-mix(in srgb,var(--lc,var(--acc)) 12%,var(--card2));color:var(--lc,var(--acc));opacity:1}
+.row-main .lnk:has(.li-book){--lc:#3672E0}
+.row-main .lnk:has(.li-play){--lc:#E5484D}
+.row-main .lnk:has(.li-test){--lc:#2F9E44}
+.row-main .lnk.lnk-secondary{opacity:.5}
+.row-main .lnk.lnk-empty{background:none}
+.li{width:19px;height:19px;display:block}
+.legend .ic .li{display:inline-block;vertical-align:-4px;color:var(--acc)}
+@media(hover:hover){.row-main a.lnk:hover{background:color-mix(in srgb,var(--lc,var(--acc)) 24%,var(--card2));transform:translateY(-1px)}}
+
+/* «Повторив ✓» */
+.rv-btn,.review-center button.ok{min-height:38px;padding:0 14px;border:none;border-radius:999px;background:var(--ok);color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.rv-btn{margin-left:auto}
+.row.due .rv-btn{animation:none}
+
+/* форма пробника */
+.mock{padding:16px;border-radius:var(--r);background:var(--card2);box-shadow:var(--shadow-sm);border:none}
+.mock h3{margin:0 0 4px;font-size:1.05rem;font-weight:800}
+.mock-hint{margin:0 0 12px!important;padding:0!important}
+.mock-form{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;align-items:end}
+.mock-form label{display:flex;flex-direction:column;gap:4px;font-size:.72rem;font-weight:700;color:var(--sub)}
+.mock-form input,.mock-form select{min-height:44px;width:100%;box-sizing:border-box}
+.mock-form button{grid-column:1/-1;min-height:46px;border-radius:999px;font-size:.95rem}
+.sh-gap-add,#app a.sh-gap-add{flex:0 0 auto;padding:9px 12px;border-radius:999px;background:var(--card2);color:var(--ink);font-size:.8rem;font-weight:700;text-decoration:none;min-height:38px;display:inline-flex;align-items:center;margin-left:auto;margin-right:6px}
+
+/* єдині кнопки, поля й картки на всіх екранах (старі блоки: повторення, помилки, ШІ, пробники) */
+#app .card,#app details.card,.review-center,.review-session{border-radius:var(--r);border:none;box-shadow:var(--shadow-sm);background:var(--card2)}
+#app .card button,#app .review-center button,#app .mock button,#app .sync button{min-height:40px;border-radius:999px;border:none;background:var(--card);color:var(--ink);font-weight:700;font-size:.82rem;padding:0 16px}
+#app .card button.ok,#app button.pri,#app .mock button[type=submit],#app .review-center button.ok{background:var(--acc);color:#fff}
+#app .review-center button.ok,#app .card .rv button.ok{background:var(--ok)}
+#app input[type=text],#app input[type=number],#app input[type=search],#app input[type=date],#app select,#app textarea{border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.review-item{border-radius:20px;border:none;background:var(--card);box-shadow:none}
+.review-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#app .mock button:not(.chip-x):not([type=submit]){min-height:0}
+#app .mock .chip-x{min-height:0;width:auto;padding:2px 6px;border-radius:6px;background:transparent;color:var(--sub);font-size:.8rem}
+#app .mock .mock-form{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;align-items:end}
+#app .mock .mock-form button[type=submit]{grid-column:1/-1;min-height:46px;font-size:.95rem}
+#app .mock .mock-form input,#app .mock .mock-form select{min-height:44px;padding:0 10px;font-size:16px}
+.mock .chip{display:inline-flex;align-items:center;gap:4px;padding:6px 8px 6px 12px;font-size:.82rem}

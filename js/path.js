@@ -145,7 +145,7 @@ var f=forecast(s), g=goalEff(s), nx=nextStep(s);
 if(f.v===null&&!nx) return '';
 var gap=f.v===null?null:Math.max(0,g-f.v);
 return '<div class="sh-gap" style="--c:'+META[s].color+'"><div class="sh-gap-t"><b>'+(f.v===null?'Ще немає прогнозу':'Прогноз '+f.v+(f.src==='topics'?' ≈':''))+'</b><span>ціль '+g+(gap?' · бракує '+gap:f.v!==null?' · ціль досягнуто 🎉':'')+'</span></div>'
-+(nx?'<a class="sh-gap-go" href="#r-'+s+'-'+nx.i+'">'+(nx.why==='нова'?'Нова тема':nx.why==='повтор'?'Повторити':'Закріпити')+' ›</a>':'')+'</div>';
++'<a class="sh-gap-add" href="#mock-'+s+'">＋ Бал</a>'+(nx?'<a class="sh-gap-go" href="#r-'+s+'-'+nx.i+'">'+(nx.why==='нова'?'Нова тема':nx.why==='повтор'?'Повторити':'Закріпити')+' ›</a>':'')+'</div>';
 }
 function badgesHTML(){
 var a=achievements(), n=a.filter(function(x){ return x.ok; }).length;
@@ -164,4 +164,18 @@ return '<div class="card sh-set sh-about"><h3>🔒 Конфіденційніс�
 +'<p class="meta">Додатково (за твоїм вибором): хмарна синхронізація за кодом — зберігає лише прогрес; помічник ШІ надсилає текст запитання на сервер-проксі. Вимкнено, доки ти сам не підключиш.</p>'
 +'<div class="sh-row2"><button type="button" class="dk bad" onclick="wipeAll()">Видалити всі дані</button></div>'
 +'<p class="meta sh-ver">Тренажер НМТ · версія 2.0 · матеріали — з відкритих джерел (osvita.ua, YouTube тощо)</p></div>';
+}
+
+/* ---------- значки біля тем (єдиний набір SVG замість емодзі) ---------- */
+function li(k){
+var p={
+book:'<path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3z"/><path d="M21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/>',
+play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/>',
+test:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9z"/><path d="M8.5 12.5l1.8 1.8 3.4-3.6M8.5 18h7"/>'
+}[k]||'';
+return '<svg class="li li-'+k+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+}
+/* Кнопка «Повторив ✓» у рядку теми, коли настав час повторення */
+function dueBtn(s,i,d){
+return (d&&d.done&&isDue(d))?'<button type="button" class="rv-btn" onclick="reviewTopic(\''+s+'\','+i+',1)" aria-label="Позначити, що тему повторено">Повторив ✓</button>':'';
 }

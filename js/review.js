@@ -41,7 +41,7 @@ var h='<div class="review-actions"><button type="button" class="ok" '+(ready?'':
 if(!items.length) return h+'<div class="review-empty"><b>Тут поки немає тем</b><p>Зміни фільтр або познач вивчені теми у списку предметів. Вони автоматично з’являться в розкладі повторення.</p></div>';
 items.forEach(function(o){
 var d=ST(o.s,o.i), p=pctOf(d);
-h+='<article class="review-item" style="--c:'+META[o.s].color+'"><div><span class="review-subject">'+ICON[o.s]+' '+esc(META[o.s].name)+'</span><h4><a href="#r-'+o.s+'-'+o.i+'">'+esc(TOPICS[o.s][o.i])+'</a></h4><p class="meta"><span class="'+(o.days<0?'review-late':'')+'">'+reviewWhen(o.days)+'</span>'+(o.weak?' · Слабка тема':'')+(p!==null?' · Тест: '+p+'%':'')+'</p></div><div class="review-actions">'+reviewLink(o.s,o.i)+(o.days<=0?'<button type="button" onclick="reviewOne(\''+o.s+'\','+o.i+')">Повторити</button>':'')+'</div></article>';
+h+='<article class="review-item" style="--c:'+META[o.s].color+'"><div><span class="review-subject">'+ICON[o.s]+' '+esc(META[o.s].name)+'</span><h4><a href="#r-'+o.s+'-'+o.i+'">'+esc(TOPICS[o.s][o.i])+'</a></h4><p class="meta"><span class="'+(o.days<0?'review-late':'')+'">'+reviewWhen(o.days)+'</span>'+(o.weak?' · Слабка тема':'')+(p!==null?' · Тест: '+p+'%':'')+'</p></div><div class="review-actions">'+reviewLink(o.s,o.i)+(o.days<=0?'<button type="button" class="ok" onclick="reviewTopic(\''+o.s+'\','+o.i+',1)">Повторив ✓</button><button type="button" onclick="reviewOne(\''+o.s+'\','+o.i+')">Перевірити себе</button>':'')+'</div></article>';
 });
 if(all.length>items.length) h+='<button type="button" onclick="reviewMore()">Показати ще ('+(all.length-items.length)+')</button>';
 return h;

@@ -186,6 +186,7 @@ function logMock(subj,val,extra){
 STATE.mockLog=STATE.mockLog||{}; STATE.mockLog[subj]=STATE.mockLog[subj]||[];
 var n=Date.now(), e={id:uid('m'),date:todayStr(),ts:n,score:val};
 if(extra&&extra.errs!==undefined&&extra.errs!==null&&isFinite(extra.errs)) e.errs=+extra.errs;
+if(extra&&extra.src) e.src=extra.src;
 STATE.mockLog[subj].push(e); STATE.lupd=n; bump();
 return e;
 }

@@ -19,10 +19,10 @@ subjHtml+='<p class="meta">'+done+'/'+list.length+' · ≈'+m.time+'</p>';
 subjHtml+='<div class="bar"><i style="width:'+pct+'%"></i></div>';
 subjHtml+='<!--@mock-->';
 var mocks=STATE.mockLog[subj]||[];
-subjHtml+='<div class="mock" id="mock-'+subj+'"><h3>Пробні тести</h3><form onsubmit="return addMock(event,\''+subj+'\')"><input type="number" min="0" max="200" placeholder="бал" required id="mi-'+subj+'"><button type="submit">Додати</button></form>';
+subjHtml+='<div class="mock" id="mock-'+subj+'"><h3>Додати бал пробника</h3><p class="meta mock-hint">Пройшов пробник НМТ/ЗНО на osvita.ua чи деінде? Впиши свій бал (100–200) — він піде в прогноз і графік.</p><form class="mock-form" onsubmit="return addMock(event,\''+subj+'\')"><label>Бал<input type="number" inputmode="numeric" min="0" max="200" placeholder="напр. 172" required id="mi-'+subj+'"></label><label>Джерело<select id="ms-'+subj+'"><option value="osvita.ua">osvita.ua</option><option value="НМТ">Офіційний НМТ</option><option value="школа">Школа / репетитор</option><option value="інше">Інше</option></select></label><label>Помилок<input type="number" inputmode="numeric" min="0" max="99" placeholder="—" id="me-'+subj+'"></label><button type="submit" class="pri">Додати</button></form>';
 if(mocks.length){
 subjHtml+='<div class="hist">';
-mocks.forEach(function(mk,mi){ subjHtml+='<span class="chip">'+esc(mk.date)+': '+esc(mk.score)+(mk.errs!==undefined&&mk.errs!==null?' · ❌'+esc(mk.errs):'')+'<button type="button" class="chip-x" title="Видалити" onclick="removeMock(\''+subj+'\','+mi+')">✕</button></span>'; });
+mocks.forEach(function(mk,mi){ subjHtml+='<span class="chip">'+esc(mk.date)+': '+esc(mk.score)+(mk.src?' · '+esc(mk.src):'')+(mk.errs!==undefined&&mk.errs!==null?' · ❌'+esc(mk.errs):'')+'<button type="button" class="chip-x" title="Видалити" onclick="removeMock(\''+subj+'\','+mi+')">✕</button></span>'; });
 subjHtml+='</div>';
 } else {
 subjHtml+='<p class="meta" style="padding-left:0">Ще немає записів</p>';
@@ -70,20 +70,20 @@ var artUrl=linkURL(ENG_THEORY[i])||webSearch(title,"англійська мов�
 var engVid=ytSearch(title,"англійська мова");
 var engTest=linkURL(ENG_TEST[i]);
 linksHtml+=engMock?'<span class="lnk lnk-empty"></span><span class="lnk lnk-empty"></span>'
-:'<a class="lnk" href="'+artUrl+'" target="_blank" rel="noopener" title="Теорія">📖</a><a class="lnk" href="'+engVid+'" target="_blank" rel="noopener" title="Відеоурок (пошук на YouTube)">▶️</a>';
-linksHtml+=engTest?'<a class="lnk" href="'+engTest+'" target="_blank" rel="noopener" title="Тестування-пробник НМТ з англійської">🔢</a>':'<span class="lnk lnk-empty"></span>';
+:'<a class="lnk" href="'+artUrl+'" target="_blank" rel="noopener" title="Теорія">'+li('book')+'</a><a class="lnk" href="'+engVid+'" target="_blank" rel="noopener" title="Відеоурок (пошук на YouTube)">'+li('play')+'</a>';
+linksHtml+=engTest?'<a class="lnk" href="'+engTest+'" target="_blank" rel="noopener" title="Тестування-пробник НМТ з англійської">'+li('test')+'</a>':'<span class="lnk lnk-empty"></span>';
 } else if(subj==='math'){
 var existingUrl=linkURL(LINKS[subj][i]);
 var articleUrl=(LINKS[subj][i]==='mPR')?null:existingUrl;
 var videoUrl=ytSearch(title,"математика");
-var testIcon='🔢';
+var testIcon=li('test');
 var testUrl=MATH_TAG_BASE+(mathTestTag(title)||MATH_TAG_FALLBACK);
 var testTitle='Тестування-пробник НМТ (osvita.ua)';
 var mode=mathMode(title);
 var artSecondary=(mode==='video');
 var vidSecondary=(mode==='text');
-var artHtml=articleUrl?'<a class="lnk'+(artSecondary?' lnk-secondary':'')+'" href="'+articleUrl+'" target="_blank" rel="noopener" title="Теорія (стаття)'+(artSecondary?' — додатково, спочатку відео':'')+'">📖</a>':'<span class="lnk lnk-empty"></span>';
-var vidHtml='<a class="lnk'+(vidSecondary?' lnk-secondary':'')+'" href="'+videoUrl+'" target="_blank" rel="noopener" title="Відеоурок'+(vidSecondary?' — додатково, спочатку стаття':'')+'">▶️</a>';
+var artHtml=articleUrl?'<a class="lnk'+(artSecondary?' lnk-secondary':'')+'" href="'+articleUrl+'" target="_blank" rel="noopener" title="Теорія (стаття)'+(artSecondary?' — додатково, спочатку відео':'')+'">'+li('book')+'</a>':'<span class="lnk lnk-empty"></span>';
+var vidHtml='<a class="lnk'+(vidSecondary?' lnk-secondary':'')+'" href="'+videoUrl+'" target="_blank" rel="noopener" title="Відеоурок'+(vidSecondary?' — додатково, спочатку стаття':'')+'">'+li('play')+'</a>';
 linksHtml+=(mode==='video'?(vidHtml+artHtml):(artHtml+vidHtml))
 +(testUrl?'<a class="lnk" href="'+testUrl+'" target="_blank" rel="noopener" title="'+esc(testTitle)+'">'+testIcon+'</a>':'<span class="lnk lnk-empty"></span>');
 } else {
@@ -95,10 +95,10 @@ var articleUrl=webSearch(title,subjCtx);
 var mode=(subj==='ukr')?ukrMode(title):histMode(title);
 var artSecondary=(mode==='video');
 var vidSecondary=(mode==='text');
-var artHtml='<a class="lnk'+(artSecondary?' lnk-secondary':'')+'" href="'+articleUrl+'" target="_blank" rel="noopener" title="Теорія (пошук статті)'+(artSecondary?' — додатково, спочатку відео':'')+'">📖</a>';
-var vidHtml='<a class="lnk'+(vidSecondary?' lnk-secondary':'')+'" href="'+videoUrl+'" target="_blank" rel="noopener" title="Відеоурок'+(vidSecondary?' — додатково, спочатку стаття':'')+'">▶️</a>';
+var artHtml='<a class="lnk'+(artSecondary?' lnk-secondary':'')+'" href="'+articleUrl+'" target="_blank" rel="noopener" title="Теорія (пошук статті)'+(artSecondary?' — додатково, спочатку відео':'')+'">'+li('book')+'</a>';
+var vidHtml='<a class="lnk'+(vidSecondary?' lnk-secondary':'')+'" href="'+videoUrl+'" target="_blank" rel="noopener" title="Відеоурок'+(vidSecondary?' — додатково, спочатку стаття':'')+'">'+li('play')+'</a>';
 linksHtml+=(mode==='video'?(vidHtml+artHtml):(artHtml+vidHtml))
-+(testUrl?'<a class="lnk" href="'+testUrl+'" target="_blank" rel="noopener" title="Тестування-пробник НМТ">🔢</a>':'<span class="lnk lnk-empty"></span>');
++(testUrl?'<a class="lnk" href="'+testUrl+'" target="_blank" rel="noopener" title="Тестування-пробник НМТ">'+li('test')+'</a>':'<span class="lnk lnk-empty"></span>');
 }
 subjHtml+='<div class="row'+(isDue(d)?' due':'')+'" id="r-'+subj+'-'+i+'" data-t="'+esc(title.toLowerCase())+'" data-d="'+(d.done?1:0)+'" data-w="'+wOf(TID[subj][i])+'">'
 +'<div class="row-main">'
@@ -109,7 +109,7 @@ subjHtml+='<div class="row'+(isDue(d)?' due':'')+'" id="r-'+subj+'-'+i+'" data-t
 +'<div class="row-sub">'
 +'<span class="date">'+esc(d.date||'')+'</span>'
 +'<input class="n" placeholder="бал/нотатка" aria-label="Нотатка до теми" value="'+esc(d.note||'')+'" onchange="noteChange(\''+subj+'\','+i+',this.value)">'
-+pctInput(subj,i,d)+aiTopicBtn(subj,i)
++pctInput(subj,i,d)+dueBtn(subj,i,d)
 +'</div>'
 +'</div>';
 });
@@ -141,7 +141,8 @@ var inp=document.getElementById('mi-'+subj);
 var val=parseFloat(inp.value);
 if(isNaN(val)) return false;
 var before=forecast(subj).v;
-logMock(subj,val);
+var se=document.getElementById('ms-'+subj), ee=document.getElementById('me-'+subj);
+logMock(subj,val,{src:se?se.value:'',errs:ee&&ee.value!==''?+ee.value:undefined});
 render();
 persist();
 if(typeof mockToast==='function') mockToast(subj,before);
