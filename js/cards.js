@@ -1,3 +1,50 @@
+var STARTER_DECKS=[
+{id:'seed-ukr',subj:'ukr',name:'Наголоси НМТ',cards:[
+['завдання','завдáння'],['випадок','ви́падок'],['чорнослив','чорно́слив'],['олень','о́лень'],['спина','спи́на'],
+['феномен','фено́мен'],['камбала','ка́мбала'],['донька','до́нька'],['жалюзі','жалюзі́'],['кропива','кропива́']
+]},
+{id:'seed-hist',subj:'hist',name:'Ключові дати історії',cards:[
+['Хрещення Русі-України','988 р.'],['Люблінська унія','1569 р.'],['Початок Визвольної війни Б. Хмельницького','1648 р.'],
+['III Універсал УЦР (проголошення УНР)','7 (20) листопада 1917 р.'],['Акт Злуки УНР і ЗУНР','22 січня 1919 р.'],
+['Акт проголошення незалежності України','24 серпня 1991 р.'],['Прийняття Конституції України','28 червня 1996 р.']
+]},
+{id:'seed-math',subj:'math',name:'Формули планіметрії',cards:[
+['Площа трикутника через дві сторони і кут','S = ½ · a · b · sin(γ)'],
+['Теорема косинусів','c² = a² + b² − 2ab·cos(γ)'],
+['Теорема синусів','a / sin(α) = b / sin(β) = c / sin(γ) = 2R'],
+['Площа трапеції','S = (a + b) / 2 · h'],
+['Площа ромба через діагоналі','S = (d₁ · d₂) / 2'],
+['Площа круга і довжина кола','S = πR² · L = 2πR']
+]},
+{id:'seed-eng',subj:'eng',name:'Top Phrasal Verbs NMT',cards:[
+['give up','здаватися / кинути звичку'],['look forward to','з нетерпінням чекати'],
+['put off','відкладати на потім'],['run out of','закінчитися (про запас)'],
+['carry out','виконувати / проводити'],['figure out','розібратися / зрозуміти'],
+['turn down','відхиляти пропозицію / зменшити звук'],['come across','випадково натрапити']
+]}
+];
+function seedStarterCards(force){
+if(!force){
+try{ if(localStorage.getItem('nmt-seeded')==='1') return false; }catch(e){}
+if(decksLive().length) return false;
+}
+var n=Date.now(), added=0;
+STARTER_DECKS.forEach(function(sd,idx){
+if(!STATE.decks[sd.id]||STATE.decks[sd.id].x){
+STATE.decks[sd.id]={id:sd.id,name:sd.name,subj:sd.subj,o:idx+1,upd:n};
+}
+sd.cards.forEach(function(pair,k){
+var cid=sd.id+'-c'+k;
+if(!STATE.cards[cid]||STATE.cards[cid].x){
+STATE.cards[cid]={id:cid,d:sd.id,q:pair[0],a:pair[1],b:1,n:0,ts:n+k,upd:n};
+added++;
+}
+});
+});
+try{ localStorage.setItem('nmt-seeded','1'); }catch(e){}
+if(added&&typeof persist==='function') persist();
+return added>0;
+}
 /* ===== Картки (Leitner) =====
     */
 // ---- Картки (Leitner, 5 коробок) ----
@@ -26,17 +73,21 @@ UI.cd=id; persist(); cardsRefresh(); return false;
 }
 function deckRename(id){
 var d=STATE.decks[id]; if(!d) return;
-var v=prompt('Нова назва колоди:',d.name); if(v===null) return; v=v.trim().slice(0,60); if(!v) return;
-d.name=v; d.upd=Date.now(); persist(); cardsRefresh();
+var go=function(v){ v=String(v||'').trim().slice(0,60); if(!v) return; d.name=v; d.upd=Date.now(); persist(); cardsRefresh(); };
+if(typeof glassPrompt==='function') glassPrompt('Перейменувати колоду','Введи нову назву:',d.name,go);
+else{ var v=prompt('Нова назва колоди:',d.name); if(v!==null) go(v); }
 }
 function deckDel(id){
 var d=STATE.decks[id]; if(!d) return;
 var cs=cardsOf(id);
-if(!confirm('Видалити колоду «'+d.name+'» разом із картками ('+cs.length+')?')) return;
+var go=function(){
 var n=Date.now();
 cs.forEach(function(c){ STATE.cards[c.id]={id:c.id,x:1,upd:n}; });
 STATE.decks[id]={id:id,x:1,upd:n};
 UI.cd=''; render(); persist();
+};
+if(typeof glassConfirm==='function') glassConfirm('Видалити колоду?','Колода «'+d.name+'» і її картки ('+cs.length+') будуть видалені.',go,true);
+else if(confirm('Видалити колоду «'+d.name+'» разом із картками ('+cs.length+')?')) go();
 }
 function cardAdd(ev){
 if(ev&&ev.preventDefault) ev.preventDefault();
@@ -57,8 +108,10 @@ if(!qq||!aa) return;
 c.q=qq; c.a=aa; c.upd=Date.now(); UI.ce=''; persist(); cardsRefresh();
 }
 function cardDel(id){
-if(!STATE.cards[id]||!confirm('Видалити картку?')) return;
-STATE.cards[id]={id:id,x:1,upd:Date.now()}; persist(); cardsRefresh();
+if(!STATE.cards[id]) return;
+var go=function(){ STATE.cards[id]={id:id,x:1,upd:Date.now()}; persist(); cardsRefresh(); };
+if(typeof glassConfirm==='function') glassConfirm('Видалити картку?','Цю картку буде видалено з колоди.',go,true);
+else if(confirm('Видалити картку?')) go();
 }
 // Розбір CSV/тексту: роздільник ; або табуляція або кома (обирається за тим, що частіше трапляється), лапки "…" дозволяють ; всередині
 function parseTable(txt){
@@ -118,9 +171,10 @@ UI.cs={q:ids,tot:ids.length,ok:0,flip:false,fin:false,deck:deck};
 cardsRefresh(); cardFocus();
 }
 function cardFocus(){ setTimeout(function(){ var b=document.getElementById('cardNext'); if(b) b.focus(); },40); }
-function cardFlip(){ UI.cs.flip=true; cardsRefresh(); cardFocus(); }
+function cardFlip(){ if(typeof buzz==='function') buzz(6); UI.cs.flip=true; cardsRefresh(); cardFocus(); }
 function cardAns(ok){
 var cs=UI.cs; if(!cs||!cs.q.length) return;
+if(typeof buzz==='function') buzz(ok?10:14);
 var id=cs.q[0], c=STATE.cards[id], n=Date.now();
 if(c&&!c.x){
 if(ok) c.b=Math.min(5,(c.b||1)+1); else c.b=1;
@@ -140,11 +194,11 @@ return h+'<h4>Сесію завершено 🎉</h4><p class="meta">Усі ка
 }
 var c=STATE.cards[cs.q[0]];
 h+='<p class="meta">Залишилось: '+cs.q.length+' · коробка '+(c?c.b:1)+' з 5</p>'
-+'<div class="cface" aria-live="polite"><div class="cq">'+esc(c?c.q:'')+'</div>'+(cs.flip?'<div class="ca">'+esc(c?c.a:'')+'</div>':'')+'</div>'
++'<div class="cface swipeable" aria-live="polite"><div class="cq">'+esc(c?c.q:'')+'</div>'+(cs.flip?'<div class="ca">'+esc(c?c.a:'')+'</div>':'')+'</div>'
 +'<div class="plan-row">';
 if(!cs.flip) h+='<button type="button" class="ok" id="cardNext" onclick="cardFlip()">Показати відповідь</button>';
 else h+='<button type="button" class="ok" id="cardNext" onclick="cardAns(true)">✓ Знаю</button><button type="button" onclick="cardAns(false)">✗ Не знаю</button>';
-return h+'<button type="button" onclick="cardEnd()">Завершити</button></div></div>';
+return h+'<button type="button" onclick="cardEnd()">Завершити</button></div>'+(cs.flip?'<p class="swipe-hint">Свайп вправо — знаю · вліво — повторити</p>':'<p class="swipe-hint">Тапни по картці, щоб побачити відповідь</p>')+'</div>';
 }
 function cardsHTML(){
 var ds=decksLive(), dk=curDeck(), due=cardsDueCount('');

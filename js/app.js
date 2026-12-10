@@ -177,6 +177,7 @@ backupLegacy();
 try{ localStorage.removeItem('nmt-timer'); }catch(e){}
 STATE=migrate(loadSaved()||state||{});
 norm();
+if(typeof seedStarterCards==='function') seedStarterCards(false);
 initFirebase();
 render();
 var code=getSyncCode();

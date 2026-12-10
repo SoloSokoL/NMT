@@ -86,7 +86,7 @@ test('full app integrates review and original progress views',()=>{
 });
 test('offline cache includes both new assets and cache version changed',()=>{
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert.match(sw,/nmt-v20/);assert.match(sw,/js\/review.js/);assert.match(sw,/css\/review.css/);
+ assert.match(sw,/nmt-v28/);assert.match(sw,/js\/review.js/);assert.match(sw,/css\/review.css/);
  const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert(index.indexOf('js/review.js')<index.indexOf('js/app.js'));
 });
@@ -129,3 +129,11 @@ test('every inline handler uses only functions that exist (hx-safe)',()=>{
  for(const n of names) assert.equal(typeof ctx[n],'function',n);
 });
 console.log(cases+' checks passed');
+
+test('starter decks seed cleanly and day session CTA renders',()=>{
+ reset();
+ assert.equal(ctx.seedStarterCards(true),true);
+ assert(ctx.decksLive().length>=4);
+ ctx.UI.tab='subjects';ctx.UI.view='';ctx.render();
+ assert.match(app.innerHTML,/Почати сесію дня/);
+});

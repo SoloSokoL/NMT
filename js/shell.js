@@ -26,14 +26,8 @@ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 /* ---------- малюнки предметів (лінійна графіка, чорний контур + кольорові плями) ---------- */
 function artSVG(s){
-var k='stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"';
-var a={
-ukr:'<g '+k+'><path d="M22 74l36-34 44 14-36 34z" fill="currentColor"/><path d="M22 74v8l44 14v-8" /><path d="M66 96l36-34v-8"/><path d="M66 88l36-34" stroke="var(--card2)" stroke-width="2"/><path d="M40 34c6-14 28-24 56-22-6 16-22 30-44 36" /><path d="M52 50c14-4 26-14 34-26"/><path d="M34 22c-12 0-20 8-20 18"/></g><circle cx="52" cy="66" r="3" fill="var(--card2)"/><circle cx="62" cy="62" r="3" fill="var(--card2)"/>',
-math:'<g '+k+'><path d="M26 92V14"/><path d="M20 20l6-8 6 8"/><path d="M26 92h82"/><path d="M100 86l8 6-8 6"/><circle cx="54" cy="62" r="30"/><path d="M54 62V32"/><path d="M54 62l22-22" stroke-dasharray="4 5"/><path d="M54 32a30 30 0 0 0-30 30h30z" fill="currentColor"/><path d="M88 82l14-30 14 30" /><path d="M88 82c0 7 28 7 28 0" /></g><g fill="currentColor"><circle cx="104" cy="22" r="2.4"/><circle cx="112" cy="30" r="2.4"/><circle cx="96" cy="30" r="2.4"/></g>',
-hist:'<g '+k+'><ellipse cx="58" cy="22" rx="20" ry="6"/><path d="M40 26c-2 10-26 16-26 42 0 20 14 28 44 28s44-8 44-28c0-26-24-32-26-42"/><path d="M18 62c14-8 26 6 40 0s26-8 40 0v12c-14-8-26 6-40 0s-26-8-40 0z" fill="currentColor"/></g><g fill="var(--card2)"><circle cx="34" cy="68" r="2.6"/><circle cx="50" cy="70" r="2.6"/><circle cx="66" cy="68" r="2.6"/><circle cx="82" cy="70" r="2.6"/></g><g '+k+'><path d="M100 30l6-10 6 10-6 8z"/><path d="M104 58c4-2 12-2 16 2l-6 2z" fill="currentColor"/></g>',
-eng:'<g '+k+'><rect x="14" y="26" width="46" height="70" rx="5"/><path d="M12 26c0-8 10-12 25-12s25 4 25 12"/><path d="M26 40h22v44H26z"/><path d="M26 54h22M26 68h22M37 40v44"/><path d="M30 18c2-6 12-6 14 0"/></g><g '+k+'><path d="M70 36l40-10 4 38-40 10z" fill="currentColor"/><path d="M72 44l36-10M74 62l36-10M90 30l8 36M72 54l40-12" stroke="var(--card2)" stroke-width="2.2"/></g>'
-}[s]||'';
-return '<svg class="art" viewBox="0 0 124 104" aria-hidden="true">'+a+'</svg>';
+if(!/^(ukr|math|hist|eng)$/.test(s)) return '';
+return '<img class="art-img" src="icons/cover-'+s+'.png" alt="" loading="eager" decoding="async">';
 }
 
 /* ---------- підрахунки ---------- */
@@ -66,6 +60,7 @@ var TABS=[['subjects','Предмети'],['smart','Смарт'],['review','По
 function scrollTop0(){ try{ window.scrollTo(0,0); }catch(e){} }
 function shellGo(tab){
 if(!/^(subjects|smart|review|profile)$/.test(tab)) return;
+if(typeof buzz==='function') buzz(6);
 UI.tab=tab; UI.view='';
 try{ localStorage.setItem('nmt-tab',tab); }catch(e){}
 try{ if(history.state&&history.state.sh) history.replaceState(null,''); }catch(e){}
@@ -73,6 +68,7 @@ render(); scrollTop0();
 }
 function openSubject(s){
 if(ORDER.indexOf(s)<0) return;
+if(typeof buzz==='function') buzz(8);
 UI.tab='subjects'; UI.view=s; UI.sub=s; UI.sv='topics';
 try{ localStorage.setItem('nmt-tab','subjects'); localStorage.setItem('nmt-sub',s); }catch(e){}
 try{ history.pushState({sh:1,v:s},''); }catch(e){}
@@ -88,7 +84,7 @@ var v=(ev.state&&ev.state.sh&&ev.state.v)||'';
 if(v===UI.view) return;
 UI.view=v; if(v){ UI.tab='subjects'; UI.sub=v; } render(); scrollTop0();
 });
-function setSv(v){ UI.sv=v; render(); scrollTop0(); }
+function setSv(v){ if(typeof buzz==='function') buzz(6); UI.sv=v; render(); scrollTop0(); }
 function setPf(v){ UI.pf=v; render(); }
 function setTheme(t){ try{ localStorage.setItem('nmt-theme',t); }catch(e){} applyTheme(); render(); }
 var _nameT=null;
@@ -147,6 +143,7 @@ var pct=t?Math.round(d/t*100):0;
 return '<header class="sh-head"><h1 class="sh-h1">Предмети</h1><button type="button" class="sh-ibtn" onclick="cycleTheme()" aria-label="Тема оформлення: '+THEME_NM[getTheme()]+'" title="Тема: '+THEME_NM[getTheme()]+'">'+ic(getTheme()==='dark'?'moon':getTheme()==='light'?'sun':'auto')+'</button></header>'
 +'<section class="sh-total"><div><b data-count="'+pct+'" data-suf="%">'+pct+'%</b><span>усього пройдено · '+d+' із '+t+' тем</span></div><div class="sh-bar"><i style="width:'+pct+'%"></i></div>'+'<div class="sh-total-r">'+examChip()+'</div></section>'
 +dailyHTML()
++daySessionBtnHTML()
 +'<div class="sh-grid">'+ORDER.map(subjectCardHTML).join('')+'</div>';
 }
 
@@ -200,6 +197,7 @@ function smartHTML(){
 return '<header class="sh-head"><h1 class="sh-h1">Смарт</h1></header>'
 +forecastHTML()
 +dailyHTML()
++daySessionBtnHTML()
 +pathHTML()
 +'<section class="sh-sec"><h2 class="sh-sech">Сьогоднішня місія</h2>'+nowHTML()+'</section>'
 +'<section class="sh-sec"><h2 class="sh-sech">План</h2>'+rhythmHTML()+dashHTML()+'</section>'
@@ -248,7 +246,7 @@ var h='<header class="sh-head"><h1 class="sh-h1">Профіль</h1></header>'
 +'<section class="sh-sec"><h2 class="sh-sech">Налаштування</h2>'
 +'<div class="card sh-set"><h3>Тема</h3><div class="sh-seg sh-seg3">'+[['auto','Авто'],['light','Світла'],['dark','Темна']].map(function(o){ return '<button type="button" class="'+(getTheme()===o[0]?'on':'')+'" onclick="setTheme(\''+o[0]+'\')">'+o[1]+'</button>'; }).join('')+'</div></div>'
 +syncPanelHTML()
-+'<div class="card sh-set"><h3>💾 Копія даних</h3>'+backupHTML()+'</div>'+aboutHTML()+'</section>';
++'<div class="card sh-set"><h3>💾 Копія даних</h3>'+backupHTML()+'</div>'+'<div class="card sh-set"><h3>🎯 План підготовки</h3><div class="sh-row2"><button type="button" class="pri" onclick="openOnboarding()">Налаштувати ціль і дату</button></div></div>'+aboutHTML()+'</section>';
 return h;
 }
 
@@ -298,4 +296,80 @@ var side='<aside class="sh-side"><div class="sh-brand"><img src="icon.svg" alt="
 var bar='<nav class="sh-tabbar" aria-label="Розділи"><i class="sh-pill" aria-hidden="true" data-i="'+ti+'" style="--i:'+ti+'"></i>'+TABS.map(function(t){ return navItem(t,'sh-t'); }).join('')+'</nav>';
 appEl.innerHTML=hx('<div class="sh" data-tab="'+UI.tab+'">'+side+'<main class="sh-main" id="main">'+body+'</main>'+bar+'</div>');
 afterRender();
+}
+
+/* ---------- Liquid Glass модалки й онбординг ---------- */
+function closeGlassModal(){ var el=document.getElementById('lgModal'); if(!el) return; el.id=''; if(reducedMotion()){ el.remove(); return; } el.classList.add('out'); setTimeout(function(){ if(el.parentNode) el.remove(); },190); }
+function glassConfirm(title,msg,onOk,danger){
+closeGlassModal();
+var d=document.createElement('div'); d.id='lgModal'; d.className='lg-backdrop';
+d.innerHTML='<div class="lg-sheet" role="dialog" aria-modal="true"><div class="lg-handle"></div><h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p><div class="lg-acts"><button type="button" id="lgCancel">Скасувати</button><button type="button" id="lgOk" class="'+(danger?'bad':'pri')+'">Підтвердити</button></div></div>';
+document.body.appendChild(d);
+d.addEventListener('click',function(e){ if(e.target===d) closeGlassModal(); });
+document.getElementById('lgCancel').onclick=closeGlassModal;
+document.getElementById('lgOk').onclick=function(){ closeGlassModal(); if(onOk) onOk(); };
+}
+function glassPrompt(title,msg,val,onOk){
+closeGlassModal();
+var d=document.createElement('div'); d.id='lgModal'; d.className='lg-backdrop';
+d.innerHTML='<div class="lg-sheet" role="dialog" aria-modal="true"><div class="lg-handle"></div><h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p><input type="text" id="lgInp" value="'+esc(val||'')+'" maxlength="60"><div class="lg-acts"><button type="button" id="lgCancel">Скасувати</button><button type="button" id="lgOk" class="pri">Зберегти</button></div></div>';
+document.body.appendChild(d);
+var inp=document.getElementById('lgInp'); if(inp){ inp.focus(); inp.select(); }
+d.addEventListener('click',function(e){ if(e.target===d) closeGlassModal(); });
+document.getElementById('lgCancel').onclick=closeGlassModal;
+document.getElementById('lgOk').onclick=function(){ var v=inp?inp.value:''; closeGlassModal(); if(onOk) onOk(v); };
+}
+function startDaySession(){
+var cDue=(typeof cardsDueCount==='function')?cardsDueCount(''):0;
+var rDue=0; try{ rDue=reviewItems().filter(function(o){ return o.days<=0; }).length; }catch(e){}
+if(cDue>0){
+UI.tab='review'; UI.view=''; UI.review.tab='cards';
+try{ localStorage.setItem('nmt-tab','review'); }catch(e){}
+cardStart(''); render(); scrollTop0(); return;
+}
+if(rDue>0){
+UI.tab='review'; UI.view=''; UI.review.tab='topics';
+try{ localStorage.setItem('nmt-tab','review'); }catch(e){}
+reviewStart(5); render(); scrollTop0(); return;
+}
+var nx=(typeof nextStep==='function')?nextStep():null;
+if(nx){ openSubject(nx.s); return; }
+shellGo('smart');
+}
+function daySessionBtnHTML(){
+var cDue=(typeof cardsDueCount==='function')?cardsDueCount(''):0;
+var rDue=0; try{ rDue=reviewItems().filter(function(o){ return o.days<=0; }).length; }catch(e){}
+var sub=cDue?'Картки на сьогодні: '+cDue+' шт.':rDue?'Тем на повторення: '+rDue:'Швидкий старт за твоїм планом';
+return '<button type="button" class="sh-cta-ses" onclick="startDaySession()"><div><b>▶ Почати сесію дня (10 хв)</b><span>'+sub+'</span></div><em>Старт</em></button>';
+}
+function openOnboarding(){
+closeGlassModal();
+var step=1, ob={name:getName(),goal:goalAvg()||200,exam:cfgGet('exam')||''};
+var d=document.createElement('div'); d.id='lgModal'; d.className='lg-backdrop';
+document.body.appendChild(d);
+function draw(){
+if(step===1){
+d.innerHTML='<div class="lg-sheet" role="dialog" aria-modal="true"><div class="lg-handle"></div><h3>Крок 1 з 3 · Знайомство</h3><p>Як до тебе звертатися? Ім’я збережеться в профілі та хмарі.</p><input type="text" id="obName" value="'+esc(ob.name)+'" placeholder="Наприклад, Лев" maxlength="30"><div class="lg-acts"><button type="button" id="obSkip">Пропустити</button><button type="button" id="obNext" class="pri">Далі →</button></div></div>';
+var i1=document.getElementById('obName'); if(i1) i1.focus();
+document.getElementById('obSkip').onclick=function(){ try{ localStorage.setItem('nmt-onb','1'); }catch(e){} closeGlassModal(); };
+document.getElementById('obNext').onclick=function(){ ob.name=(document.getElementById('obName').value||'').trim(); step=2; draw(); };
+}else if(step===2){
+d.innerHTML='<div class="lg-sheet" role="dialog" aria-modal="true"><div class="lg-handle"></div><h3>Крок 2 з 3 · Ціль балів</h3><p>На який середній бал НМТ націлюєшся?</p><div class="lg-pills">'+[160,180,190,200].map(function(g){ return '<button type="button" data-g="'+g+'" class="'+(ob.goal===g?'on':'')+'">'+g+'</button>'; }).join('')+'</div><div class="lg-acts"><button type="button" id="obBack">← Назад</button><button type="button" id="obNext" class="pri">Далі →</button></div></div>';
+[].forEach.call(d.querySelectorAll('[data-g]'),function(b){ b.onclick=function(){ ob.goal=+b.getAttribute('data-g'); draw(); }; });
+document.getElementById('obBack').onclick=function(){ step=1; draw(); };
+document.getElementById('obNext').onclick=function(){ step=3; draw(); };
+}else{
+d.innerHTML='<div class="lg-sheet" role="dialog" aria-modal="true"><div class="lg-handle"></div><h3>Крок 3 з 3 · Дата НМТ</h3><p>Обери орієнтовну дату іспиту, щоб тренажер рахував темп.</p><input type="date" id="obDate" value="'+esc(ob.exam)+'"><div class="lg-acts"><button type="button" id="obBack">← Назад</button><button type="button" id="obDone" class="pri">Готово ✓</button></div></div>';
+document.getElementById('obBack').onclick=function(){ step=2; draw(); };
+document.getElementById('obDone').onclick=function(){
+var dt=document.getElementById('obDate').value;
+if(ob.name) setName(ob.name);
+if(typeof setAllGoals==='function') setAllGoals(ob.goal);
+if(dt&&typeof setExam==='function') setExam(dt);
+try{ localStorage.setItem('nmt-onb','1'); }catch(e){}
+closeGlassModal(); render();
+};
+}
+}
+draw();
 }
