@@ -61,11 +61,9 @@ requestAnimationFrame(step);
 /* ---------- «пілюля» нижньої навігації їде до нової вкладки ---------- */
 function slidePill(){
 var bar=document.querySelector('.sh-tabbar'), pill=bar&&bar.querySelector('.sh-pill'); if(!pill) return;
-var cur=+pill.getAttribute('data-i'), prev=MOTION.tab;
+var cur=+pill.getAttribute('data-i');
 MOTION.tab=cur;
-if(prev<0||prev===cur||reducedMotion()||!pill.animate) return;
-function tf(i){ return 'translateX(calc('+i+' * (100% + 4px)))'; }
-pill.animate([{transform:tf(prev)},{transform:tf(cur)}],{duration:420,easing:'cubic-bezier(.3,1.35,.5,1)'});
+pill.style.setProperty('--i',cur);
 }
 
 /* ---------- обгортка рендера ---------- */
@@ -78,9 +76,10 @@ _shellRenderBase();
 MOTION.key=key;
 var main=document.querySelector('.sh-main');
 if(main&&changed&&!reducedMotion()){
+main.classList.remove('sh-in'); void main.offsetWidth;
 main.setAttribute('data-dir',dir); main.classList.add('sh-in');
-setTimeout(function(){ if(main) main.classList.remove('sh-in'); },1200);
-countUp(main);
+setTimeout(function(){ if(main) main.classList.remove('sh-in'); },500);
+if(first) countUp(main);
 } else if(!changed){
 // перемальовано без зміни екрана (клік по темі, фільтр…) — лишаємось на місці
 if(y&&Math.abs((window.pageYOffset||0)-y)>2){ try{ window.scrollTo(0,y); }catch(e){} }

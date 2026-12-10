@@ -17,7 +17,7 @@ button,.sh-sc,.sh-t,.sh-tile,a.sh-gi,.sh-daily-go{transition:transform .18s cubi
 button:active:not(:disabled),a.sh-gi:active,.sh-daily-go:active{transform:scale(.96)}
 
 /* ---------- нижня навігація: «пілюля» ---------- */
-.sh-tabbar .sh-pill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px - 12px) / 4);border-radius:24px;background:color-mix(in srgb,var(--acc) 15%,var(--card));transform:translateX(calc(var(--i,0) * (100% + 4px)));pointer-events:none}
+.sh-tabbar .sh-pill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px - 12px) / 4);border-radius:24px;background:color-mix(in srgb,var(--acc) 15%,var(--card));transform:translateX(calc(var(--i,0) * (100% + 4px)));transition:transform .34s cubic-bezier(.3,1.25,.5,1);pointer-events:none;will-change:transform}
 .sh-tabbar .sh-t{z-index:1}
 .sh-tabbar .sh-t.on{background:none}
 .sh-t.on .ic{transform:translateY(-1px) scale(1.08)}
@@ -93,23 +93,20 @@ button.dk.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var
 .cf{position:absolute;width:8px;height:12px;border-radius:2px;animation:cfFly 1s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes cfFly{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 120px)) rotate(var(--r));opacity:0}}
 
-/* ---------- анімації входу екрана (лише коли екран змінився) ---------- */
+/* ---------- анімації входу екрана (чистий перехід без конфлікту осей) ---------- */
 @media(prefers-reduced-motion:no-preference){
-.sh-main.sh-in[data-dir=fwd]{animation:shFwd .34s cubic-bezier(.2,.8,.2,1) both}
-.sh-main.sh-in[data-dir=back]{animation:shBack .34s cubic-bezier(.2,.8,.2,1) both}
-.sh-main.sh-in[data-dir=fade]{animation:shFade .28s ease-out both}
-@keyframes shFwd{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
-@keyframes shBack{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.sh-main.sh-in[data-dir=fwd]{animation:shFwd .24s cubic-bezier(.22,1,.36,1) both}
+.sh-main.sh-in[data-dir=back]{animation:shBack .24s cubic-bezier(.22,1,.36,1) both}
+.sh-main.sh-in[data-dir=fade]{animation:shFade .18s ease-out both}
+@keyframes shFwd{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes shBack{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 @keyframes shFade{from{opacity:0}to{opacity:1}}
-/* каскад: блоки з'являються по черзі */
-.sh-in .sh-total,.sh-in .sh-daily,.sh-in .sh-hero,.sh-in .sh-sec,.sh-in .sh-grid>*,.sh-in .sh-tiles>*,.sh-in .sh-tiles2>*,.sh-in .sh-badges>*,.sh-in .sh-gap,.sh-in .sh-seg,.sh-in .sh-rows .row:nth-child(-n+12){animation:shUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0) * 55ms)}
-.sh-in .sh-daily{--k:1}.sh-in .sh-hero{--k:0}.sh-in .sh-sec:nth-of-type(1){--k:2}.sh-in .sh-sec:nth-of-type(2){--k:3}.sh-in .sh-sec:nth-of-type(3){--k:4}
-.sh-in :is(.sh-grid,.sh-tiles,.sh-tiles2,.sh-badges,.sh-rows)>:nth-child(1){--k:2}
-.sh-in :is(.sh-grid,.sh-tiles,.sh-tiles2,.sh-badges,.sh-rows)>:nth-child(2){--k:3}
-.sh-in :is(.sh-grid,.sh-tiles,.sh-tiles2,.sh-badges,.sh-rows)>:nth-child(3){--k:4}
-.sh-in :is(.sh-grid,.sh-tiles,.sh-tiles2,.sh-badges,.sh-rows)>:nth-child(4){--k:5}
-.sh-in :is(.sh-badges,.sh-rows)>:nth-child(n+5){--k:6}
-@keyframes shUp{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.sh-in[data-dir=fade] .sh-grid>*,.sh-in[data-dir=fade] .sh-tiles>*{animation:shUp .26s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--k,0) * 28ms)}
+.sh-in[data-dir=fade] :is(.sh-grid,.sh-tiles)>:nth-child(1){--k:0}
+.sh-in[data-dir=fade] :is(.sh-grid,.sh-tiles)>:nth-child(2){--k:1}
+.sh-in[data-dir=fade] :is(.sh-grid,.sh-tiles)>:nth-child(3){--k:2}
+.sh-in[data-dir=fade] :is(.sh-grid,.sh-tiles)>:nth-child(4){--k:3}
+@keyframes shUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* кільця «малюються», смужки ростуть */
 .sh-in .ring circle:nth-child(2){animation:ringIn 1s cubic-bezier(.2,.8,.2,1) both .15s}
 @keyframes ringIn{from{stroke-dashoffset:var(--circ)}}

@@ -108,7 +108,6 @@ details.card>summary{list-style:none;display:flex;align-items:center;gap:6px}
 details.card>summary::-webkit-details-marker{display:none}
 details.card>summary::after{content:'›';margin-left:auto;font-size:1.3rem;color:var(--sub);transition:transform .2s var(--ease)}
 details.card[open]>summary::after{transform:rotate(90deg)}
-details[open]>:not(summary){animation:fade .25s ease-out}
 .fin-chip{transition:transform .15s var(--ease),border-color .15s}
 @media(hover:hover){.fin-chip:hover{transform:translateY(-1px)}}
 .mock .chip{animation:fade .25s ease-out}

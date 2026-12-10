@@ -91,8 +91,21 @@ UI.view=v; if(v){ UI.tab='subjects'; UI.sub=v; } render(); scrollTop0();
 function setSv(v){ UI.sv=v; render(); scrollTop0(); }
 function setPf(v){ UI.pf=v; render(); }
 function setTheme(t){ try{ localStorage.setItem('nmt-theme',t); }catch(e){} applyTheme(); render(); }
-function setName(v){ try{ localStorage.setItem('nmt-name',String(v||'').trim().slice(0,30)); }catch(e){} render(); }
-function getName(){ try{ return localStorage.getItem('nmt-name')||''; }catch(e){ return ''; } }
+var _nameT=null;
+function setName(v,live){
+var raw=String(v||'').slice(0,30), clean=raw.trim();
+try{ localStorage.setItem('nmt-name',live?raw:clean); }catch(e){}
+if(typeof cfgSet==='function') cfgSet('name',live?raw:clean);
+var ava=document.querySelector('.sh-ava');
+if(ava) ava.textContent=(clean||'Учень').charAt(0).toUpperCase();
+if(live){ clearTimeout(_nameT); _nameT=setTimeout(function(){ if(typeof persist==='function') persist(); },450); return; }
+if(typeof persist==='function') persist();
+}
+function getName(){
+var c=(typeof cfgGet==='function')?cfgGet('name'):'';
+if(typeof c==='string'&&c.trim()) return c.trim();
+try{ return (localStorage.getItem('nmt-name')||'').trim(); }catch(e){ return ''; }
+}
 function copySyncCode(){
 var c=getSyncCode(); if(!c) return;
 var st=document.getElementById('syncStatusMsg');
@@ -223,7 +236,7 @@ var avg=tests?Math.round(sum/tests):null, mavg=mn?Math.round(msum/mn):null;
 var name=getName(), shown=name||'Учень', code=getSyncCode();
 var pills='<div class="sh-pills" role="tablist">'+[['all','Загальна']].concat(ORDER.map(function(s){ return [s,META[s].name.split(' ')[0]]; })).map(function(o){ return '<button type="button" role="tab" aria-selected="'+(pf===o[0])+'" class="'+(pf===o[0]?'on':'')+'" onclick="setPf(\''+o[0]+'\')">'+esc(o[1])+'</button>'; }).join('')+'</div>';
 var h='<header class="sh-head"><h1 class="sh-h1">Профіль</h1></header>'
-+'<section class="sh-me"><div class="sh-ava" aria-hidden="true">'+esc(shown.charAt(0).toUpperCase())+'</div><div class="sh-me-t"><input class="sh-name" type="text" value="'+esc(name)+'" placeholder="Як тебе звати?" maxlength="30" aria-label="Ім\'я" autocomplete="off" onchange="setName(this.value)"><span>'+(code&&db?'☁️ підключено до хмари':'збережено в цьому браузері')+'</span></div><div class="sh-streak">🔥<b data-count="'+streak()+'">'+streak()+'</b><i>днів поспіль</i></div></section>'
++'<section class="sh-me"><div class="sh-ava" aria-hidden="true">'+esc(shown.charAt(0).toUpperCase())+'</div><div class="sh-me-t"><input class="sh-name" type="text" value="'+esc(name)+'" placeholder="Як тебе звати?" maxlength="30" aria-label="Ім\'я" autocomplete="off" oninput="setName(this.value,1)" onchange="setName(this.value)"><span>'+(code&&db?'☁️ підключено до хмари':'збережено в цьому браузері')+'</span></div><div class="sh-streak">🔥<b data-count="'+streak()+'">'+streak()+'</b><i>днів поспіль</i></div></section>'
 +pills
 +'<div class="sh-tiles">'
 +'<div class="sh-stat dark"><span class="sh-stat-ic">✔</span><b><span data-count="'+d+'">'+d+'</span><small>/'+t+'</small></b><i>тем пройдено</i></div>'
@@ -250,9 +263,39 @@ if(UI.tab==='smart') body=smartHTML();
 else if(UI.tab==='review') body=reviewTabHTML();
 else if(UI.tab==='profile') body=profileHTML();
 else body=(UI.view&&ORDER.indexOf(UI.view)>-1)?subjectViewHTML(UI.view):subjectsGridHTML();
-var side='<aside class="sh-side"><div class="sh-brand"><img src="icon.svg" alt="" width="40" height="40"><div><b>НМТ</b><span>тренажер підготовки</span></div></div><nav class="sh-sidenav" aria-label="Розділи">'+TABS.map(function(t){ return navItem(t,'sh-n'); }).join('')+'</nav><div class="sh-side-b">'+examChip()+'<button type="button" class="sh-n" onclick="cycleTheme()">'+'<span class="ico">'+ic(getTheme()==='dark'?'moon':getTheme()==='light'?'sun':'auto')+'</span><span class="lb">Тема: '+THEME_NM[getTheme()]+'</span></button></div></aside>';
 var ti=0; TABS.forEach(function(t,k){ if(t[0]===UI.tab) ti=k; });
+var appEl=document.getElementById('app');
+var mainEl=document.getElementById('main');
+var shEl=appEl&&appEl.querySelector?appEl.querySelector('.sh'):null;
+if(mainEl&&shEl){
+shEl.setAttribute('data-tab',UI.tab);
+mainEl.innerHTML=hx(body);
+var sideEl=shEl.querySelector('.sh-side');
+if(sideEl){
+sideEl.innerHTML=hx('<div class="sh-brand"><img src="icon.svg" alt="" width="40" height="40"><div><b>НМТ</b><span>тренажер підготовки</span></div></div><nav class="sh-sidenav" aria-label="Розділи">'+TABS.map(function(t){ return navItem(t,'sh-n'); }).join('')+'</nav><div class="sh-side-b">'+examChip()+'<button type="button" class="sh-n" onclick="cycleTheme()">'+'<span class="ico">'+ic(getTheme()==='dark'?'moon':getTheme()==='light'?'sun':'auto')+'</span><span class="lb">Тема: '+THEME_NM[getTheme()]+'</span></button></div>');
+}
+var barEl=shEl.querySelector('.sh-tabbar');
+if(barEl){
+var pill=barEl.querySelector('.sh-pill');
+if(pill){ pill.setAttribute('data-i',ti); pill.style.setProperty('--i',ti); }
+var btns=barEl.querySelectorAll('.sh-t'), badge=dueBadge();
+for(var k=0;k<btns.length&&k<TABS.length;k++){
+var on=UI.tab===TABS[k][0];
+btns[k].classList.toggle('on',on);
+if(on) btns[k].setAttribute('aria-current','page'); else btns[k].removeAttribute('aria-current');
+var ico=btns[k].querySelector('.ico');
+if(ico&&TABS[k][0]==='review'){
+var em=ico.querySelector('em');
+if(badge){ if(!em){ em=document.createElement('em'); ico.appendChild(em); } em.textContent=badge>99?'99+':String(badge); }
+else if(em){ em.remove(); }
+}
+}
+}
+afterRender();
+return;
+}
+var side='<aside class="sh-side"><div class="sh-brand"><img src="icon.svg" alt="" width="40" height="40"><div><b>НМТ</b><span>тренажер підготовки</span></div></div><nav class="sh-sidenav" aria-label="Розділи">'+TABS.map(function(t){ return navItem(t,'sh-n'); }).join('')+'</nav><div class="sh-side-b">'+examChip()+'<button type="button" class="sh-n" onclick="cycleTheme()">'+'<span class="ico">'+ic(getTheme()==='dark'?'moon':getTheme()==='light'?'sun':'auto')+'</span><span class="lb">Тема: '+THEME_NM[getTheme()]+'</span></button></div></aside>';
 var bar='<nav class="sh-tabbar" aria-label="Розділи"><i class="sh-pill" aria-hidden="true" data-i="'+ti+'" style="--i:'+ti+'"></i>'+TABS.map(function(t){ return navItem(t,'sh-t'); }).join('')+'</nav>';
-document.getElementById('app').innerHTML=hx('<div class="sh" data-tab="'+UI.tab+'">'+side+'<main class="sh-main" id="main">'+body+'</main>'+bar+'</div>');
+appEl.innerHTML=hx('<div class="sh" data-tab="'+UI.tab+'">'+side+'<main class="sh-main" id="main">'+body+'</main>'+bar+'</div>');
 afterRender();
 }

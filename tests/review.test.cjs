@@ -86,7 +86,7 @@ test('full app integrates review and original progress views',()=>{
 });
 test('offline cache includes both new assets and cache version changed',()=>{
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert.match(sw,/nmt-v19/);assert.match(sw,/js\/review.js/);assert.match(sw,/css\/review.css/);
+ assert.match(sw,/nmt-v20/);assert.match(sw,/js\/review.js/);assert.match(sw,/css\/review.css/);
  const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert(index.indexOf('js/review.js')<index.indexOf('js/app.js'));
 });
@@ -118,7 +118,7 @@ test('smart, subject and profile screens render new blocks',()=>{
  ctx.UI.tab='smart';ctx.render();
  assert.match(app.innerHTML,/Шлях до 200/);assert.match(app.innerHTML,/sh-daily/);assert.match(app.innerHTML,/sh-goals/);
  ctx.UI.tab='profile';ctx.render();
- assert.match(app.innerHTML,/Досягнення/);assert.match(app.innerHTML,/Видалити всі дані/);
+ assert.match(app.innerHTML,/Досягнення/);assert.match(app.innerHTML,/Конфіденційність і дані/);assert.doesNotMatch(app.innerHTML,/Видалити всі дані/);
  ctx.UI.tab='subjects';ctx.UI.view='math';ctx.render();
  assert.match(app.innerHTML,/sh-gap/);
  ctx.UI.view='';ctx.render();assert.match(app.innerHTML,/sh-pill/);

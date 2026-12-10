@@ -88,7 +88,7 @@ return '<div class="review-session"><div class="review-session-top"><span class=
 }
 function reviewHTML(){
 var f=UI.review, all=reviewItems(), due=all.filter(function(o){return o.days<=0;}), late=due.filter(function(o){return o.days<0;});
-var h='<section class="card review-center" id="reviewBox" aria-label="Центр повторення"><div class="review-heading"><div><span class="review-eyebrow">ЗАКРІПЛЮЙ ВИВЧЕНЕ</span><h3>🔁 Повторення</h3></div><span class="pill">Сьогодні повторено: '+(((STATE.dst||{})[isoDay(Date.now())]||{}).rv||0)+'</span></div>';
+var h='<section class="card review-center" id="reviewBox" aria-label="Центр повторення"><div class="review-heading"><span class="pill">Сьогодні повторено: '+(((STATE.dst||{})[isoDay(Date.now())]||{}).rv||0)+'</span></div>';
 h+='<div class="review-tabs" role="tablist" aria-label="Тип повторення"><button type="button" role="tab" id="reviewTopicsTab" aria-controls="reviewTopics" aria-selected="'+(f.tab==='topics')+'" onclick="reviewSet(\'tab\',\'topics\')">Теми · '+due.length+'</button><button type="button" role="tab" id="reviewCardsTab" aria-controls="reviewCards" aria-selected="'+(f.tab==='cards')+'" onclick="reviewSet(\'tab\',\'cards\')">Картки · '+cardsDueCount('')+'</button></div>';
 if(f.tab==='cards') return h+'<div id="reviewCards" role="tabpanel" aria-labelledby="reviewCardsTab">'+cardsHTML()+'</div></section>';
 h+='<div id="reviewTopics" role="tabpanel" aria-labelledby="reviewTopicsTab">';

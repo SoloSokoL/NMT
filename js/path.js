@@ -152,18 +152,12 @@ var a=achievements(), n=a.filter(function(x){ return x.ok; }).length;
 return '<section class="sh-sec"><h2 class="sh-sech">Досягнення <small class="sh-cnt">'+n+'/'+a.length+'</small></h2><div class="sh-badges">'
 +a.map(function(x){ return '<div class="sh-bd'+(x.ok?' ok':'')+'" title="'+esc(x.d)+'"><span aria-hidden="true">'+(x.ok?x.ic:'🔒')+'</span><b>'+esc(x.t)+'</b><i>'+esc(x.d)+'</i></div>'; }).join('')+'</div></section>';
 }
-// Повне стирання даних на цьому пристрої (вимога Apple: користувач має мати змогу видалити свої дані)
-function wipeAll(){
-if(!window.confirm('Видалити весь прогрес, нотатки й налаштування на цьому пристрої? Дію не можна скасувати. Якщо ввімкнена хмара — дані там лишаться під твоїм кодом.')) return;
-try{ Object.keys(localStorage).filter(function(k){ return /^nmt-/.test(k); }).forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
-location.reload();
-}
+function wipeAll(){ return false; }
 function aboutHTML(){
 return '<div class="card sh-set sh-about"><h3>🔒 Конфіденційність і дані</h3>'
 +'<p class="meta">Прогрес, нотатки й налаштування зберігаються лише на цьому пристрої. Акаунт не потрібен, реклами й трекерів немає.</p>'
 +'<p class="meta">Додатково (за твоїм вибором): хмарна синхронізація за кодом — зберігає лише прогрес; помічник ШІ надсилає текст запитання на сервер-проксі. Вимкнено, доки ти сам не підключиш.</p>'
-+'<div class="sh-row2"><button type="button" class="dk bad" onclick="wipeAll()">Видалити всі дані</button></div>'
-+'<p class="meta sh-ver">Тренажер НМТ · версія 2.0 · матеріали — з відкритих джерел (osvita.ua, YouTube тощо)</p></div>';
++'<p class="meta sh-ver">Тренажер НМТ · версія 2.2 · матеріали — з відкритих джерел (osvita.ua, YouTube тощо)</p></div>';
 }
 
 /* ---------- значки біля тем (єдиний набір SVG замість емодзі) ---------- */
