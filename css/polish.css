@@ -84,3 +84,16 @@ body,.sh-sc,.card,.sh-daily,.sh-seg,.sh-tabbar,.sh-toast{transition-property:bac
 
 }
 @media(prefers-reduced-motion:reduce){.sh-thumb,.sh-toast::after{display:none}}
+
+/* Вкладки «Теми / Картки»: чітко видно активну */
+#app .review-center .review-tabs{background:var(--card);padding:5px;gap:5px}
+#app .review-center .review-tabs button{background:transparent!important;color:var(--sub)!important;box-shadow:none!important;opacity:.85}
+#app .review-center .review-tabs button[aria-selected="true"]{background:var(--acc)!important;color:#fff!important;opacity:1;box-shadow:0 3px 10px rgba(54,114,224,.35)!important}
+#app .review-center .review-tabs button[aria-selected="true"]::before{content:"✓ ";font-weight:800}
+
+/* Хмара згортається */
+#app details.sh-cloud>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:1.05rem;font-weight:800}
+#app details.sh-cloud>summary::-webkit-details-marker{display:none}
+#app details.sh-cloud>summary::after{content:"▾";margin-left:auto;transition:transform .2s}
+#app details.sh-cloud[open]>summary::after{transform:rotate(180deg)}
+#app details.sh-cloud[open]>summary{margin-bottom:10px}

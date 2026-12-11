@@ -214,7 +214,7 @@ return '<header class="sh-head"><h1 class="sh-h1">Повторення</h1></hea
 /* ---------- «Профіль» ---------- */
 function syncPanelHTML(){
 var code=getSyncCode();
-var h='<section class="card sh-cloud" id="cloud"><h3>☁️ Хмара</h3><div class="cloud-b sh-cloudst">'+esc(syncChipText())+'</div>';
+var h='<details class="card sh-cloud box" id="cloud"'+(isOpen('cloud',false)?' open':'')+'><summary>☁️ Хмара <span class="sh-cloudst">'+esc(syncChipText())+'</span></summary>';
 if(!db){
 h+='<p class="meta" id="syncStatusMsg">'+(SYNC.why==='config'?'Хмарну синхронізацію вимкнено: впиши свій Firebase-конфіг у js/sync.js (FIREBASE_CONFIG). Без цього прогрес зберігається лише в цьому браузері.':esc(syncStatusText()))+'</p>';
 } else {
@@ -222,7 +222,7 @@ h+='<div class="sh-row2"><input id="syncCodeInput" type="text" placeholder="ко
 +'<div class="sh-row2"><button type="button" onclick="genSyncCode()">Створити новий код</button>'+(code?'<button type="button" onclick="copySyncCode()">Скопіювати код</button>':'')+'</div>'
 +'<p class="meta" id="syncStatusMsg">'+esc(syncStatusText())+'</p>';
 }
-return h+'</section>';
+return h+'</details>';
 }
 function weekStreakHTML(){
 var names=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'], now=new Date(), dow=(now.getDay()+6)%7;
