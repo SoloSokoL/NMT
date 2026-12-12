@@ -411,7 +411,7 @@ shellGo('smart');
 function daySessionBtnHTML(){
 var cDue=(typeof cardsDueCount==='function')?cardsDueCount(''):0;
 var rDue=0; try{ rDue=reviewItems().filter(function(o){ return o.days<=0; }).length; }catch(e){}
-var sub=cDue?'Картки на сьогодні: '+cDue+' шт.':rDue?'Тем на повторення: '+rDue:'Швидкий старт за твоїм планом';
+var sub=cDue?'Є картки на повторення':rDue?'Тем на повторення: '+rDue:'Швидкий старт за твоїм планом';
 return '<button type="button" class="sh-cta-ses" onclick="startDaySession()"><div><b>▶ Почати сесію дня (10 хв)</b><span>'+sub+'</span></div><em>Старт</em></button>';
 }
 function openOnboarding(){
