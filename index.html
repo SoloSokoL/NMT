@@ -59,7 +59,12 @@
 <script defer src="js/app.js"></script>
 </head>
 <body>
-<div id="app" aria-busy="true"><div class="boot" role="status">Завантаження…</div></div>
+<div id="app" aria-busy="true"><div class="boot" role="status" aria-live="polite">
+<svg class="boot-logo" viewBox="0 0 512 512" width="88" height="88" aria-hidden="true" focusable="false"><defs><linearGradient id="bootG" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#5B93FF"/><stop offset="1" stop-color="#1C3F97"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bootG)"/><rect class="b-y" x="182" y="246" width="148" height="50" fill="#F8DE55"/><rect class="b-l" x="118" y="156" width="64" height="238" rx="32" fill="#fff"/><rect class="b-r" x="330" y="96" width="64" height="298" rx="32" fill="#fff"/></svg>
+<div class="boot-t">Завантаження…</div>
+<div class="boot-s">Тренажер підготовки до НМТ</div>
+<div class="boot-slow">Щось довго. Перевір інтернет або <a href="./">оновити сторінку</a>.</div>
+</div></div>
 <noscript>Для роботи тренажера потрібен JavaScript.</noscript>
 </body>
 </html>

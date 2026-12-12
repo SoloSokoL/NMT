@@ -75,8 +75,21 @@ body,.sh-sc,.card,.sh-daily,.sh-seg,.sh-tabbar,.sh-toast{transition-property:bac
 .sh-bar i,.sh-track i{transition:width .7s var(--out)}
 
 /* скелетний шимер для екрана завантаження */
-.boot{animation:bootPulse 1.4s ease-in-out infinite}
-@keyframes bootPulse{50%{opacity:.45}}
+.boot{min-height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:var(--ink)}
+.boot-logo{display:block;margin-bottom:18px;border-radius:24px;box-shadow:0 18px 40px -16px color-mix(in srgb,var(--acc) 60%,transparent)}
+.boot-logo rect{transform-box:fill-box}
+.boot-logo .b-l,.boot-logo .b-r{transform-origin:50% 100%;animation:bootRise 1.9s var(--out) infinite}
+.boot-logo .b-r{animation-delay:.14s}
+.boot-logo .b-y{transform-origin:0 50%;animation:bootBar 1.9s var(--out) infinite;animation-delay:.28s}
+@keyframes bootRise{0%{transform:scaleY(.12)}45%,80%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:.0}}
+@keyframes bootBar{0%,15%{transform:scaleX(0)}50%,80%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+.boot-t{font-size:1.05rem;font-weight:650;letter-spacing:-.01em}
+.boot-s{font-size:.85rem;color:var(--sub)}
+/* підказка з'являється лише якщо завантаження затягнулося (~8 с), без JS */
+.boot-slow{margin-top:22px;max-width:260px;font-size:.85rem;line-height:1.45;color:var(--sub);opacity:0;visibility:hidden;animation:bootSlow .4s ease 8s forwards}
+.boot-slow a{color:var(--acc);font-weight:650;text-decoration:none;border-bottom:1px solid currentColor}
+@keyframes bootSlow{to{opacity:1;visibility:visible}}
+@media(prefers-reduced-motion:reduce){.boot-logo .b-l,.boot-logo .b-r,.boot-logo .b-y{animation:none}}
 
 /* бейдж повторень — «поштовх» лише раз, потім спокій */
 .sh-t .ico em{animation:badgePop .5s var(--spring) both}
