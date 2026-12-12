@@ -8,7 +8,7 @@ const element={appendChild(){},offsetWidth:0,getBoundingClientRect(){return {lef
 const doc={addEventListener(){},documentElement:{removeAttribute(){},setAttribute(){}},createElement(){return element;},body:element,querySelector(){return null;},querySelectorAll(){return [];},getElementById(id){return id==='app'?app:null;}};
 const ctx=vm.createContext({console,Date,Math,JSON,URL,Blob,document:doc,navigator:{},history:{state:null,pushState(){},replaceState(){},back(){}},location:{search:'',hash:''},requestAnimationFrame(){},pageYOffset:0,scrollTo(){},localStorage:{getItem(){return null;},setItem(){},removeItem(){}},setTimeout(){},clearTimeout(){},addEventListener(){},matchMedia(){return {matches:false,addEventListener(){}};}});
 ctx.window=ctx;
-for(const name of ['topics','weights','links','state','events','core','errors','stats','cards-builtin','cards','sync','ai','review','path','shell','motion','app']){
+for(const name of ['topics','weights','links','state','events','core','errors','stats','cards-builtin','cards-extra','cards','sync','ai','review','path','shell','motion','app']){
  let code=fs.readFileSync(path.join(root,'js',name+'.js'),'utf8');
  if(name==='app') code=code.slice(0,code.lastIndexOf('\ninit('));
  vm.runInContext(code,ctx,{filename:name+'.js'});
@@ -86,7 +86,7 @@ test('full app integrates review and original progress views',()=>{
 });
 test('offline cache includes all local assets and matching cache version',()=>{
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert.match(sw,/nmt-v30/);assert.match(sw,/js\/review.js/);assert.match(sw,/css\/review.css/);
+ assert.match(sw,/nmt-v32/);assert.match(sw,/js\/cards-extra.js/);assert.match(sw,/js\/review.js/);assert.match(sw,/css\/review.css/);
  assert.match(sw,/js\/cards-builtin.js/);assert.match(sw,/css\/cards.css/);
  const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
  for(const m of index.matchAll(/(?:href|src)="(css\/[^"]+|js\/[^"]+)"/g)){

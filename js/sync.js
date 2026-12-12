@@ -85,7 +85,7 @@ if(st==='ok') SYNC.t=Date.now();
 syncUI();
 }
 function syncChipText(){
-if(!db) return SYNC.why==='config'?'☁️ вимкнено':'☁️ немає зв\'язку';
+if(!db) return SYNC.why==='config'?'☁️ вимкнено':SYNC.why==='loading'?'☁️ …':'☁️ немає зв\'язку';
 var code=getSyncCode();
 if(!code) return '☁️ не підключено';
 var off=typeof navigator!=='undefined'&&navigator.onLine===false;
@@ -93,6 +93,7 @@ return '☁️ '+code+(off||SYNC.st==='err'?' ⚠️':SYNC.st==='busy'?' …':SY
 }
 function syncStatusText(){
 if(!db){
+if(SYNC.why==='loading') return 'Підключення до хмари…';
 if(SYNC.why==='sdk') return 'Firebase не завантажився (немає інтернету або заблоковано). Прогрес зберігається в цьому браузері; коли з\'явиться мережа, підключення повториться саме.';
 if(SYNC.why==='init') return 'Не вдалося запустити Firebase. Прогрес зберігається лише в цьому браузері.';
 return '';

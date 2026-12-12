@@ -161,7 +161,15 @@ persist();
 }
 
 var _lsSaveErr=false, _lsLoadErr=false;
-function persist(){
+// Запис у localStorage відкладено на 250 мс: серія швидких дій (галочки, картки) серіалізує стан один раз, а не щоразу.
+// Перед згортанням/закриттям сторінки запис виконується негайно (pagehide / visibilitychange).
+var _pT=null;
+function persist(){ if(_pT) return; _pT=setTimeout(persistNow,250); }
+function persistFlush(){ if(_pT) persistNow(); }
+if(typeof window!=='undefined'&&window.addEventListener) window.addEventListener('pagehide',persistFlush);
+if(typeof document!=='undefined'&&document.addEventListener) document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') persistFlush(); });
+function persistNow(){
+if(_pT){ clearTimeout(_pT); _pT=null; }
 try{
 localStorage.setItem('nmt-tracker-state', JSON.stringify(STATE));
 _lsSaveErr=false;
@@ -193,19 +201,30 @@ backupLegacy();
 try{ localStorage.removeItem('nmt-timer'); }catch(e){}
 STATE=migrate(loadSaved()||state||{});
 norm();
-if(typeof seedStarterCards==='function') seedStarterCards(false); if(typeof seedTopicCards==='function') seedTopicCards();
+if(typeof seedStarterCards==='function') seedStarterCards(false); if(typeof seedTopicCards==='function') seedTopicCards(); if(typeof seedExtraCards==='function') seedExtraCards();
 initFirebase();
+if(!db&&SYNC.why==='sdk') SYNC.why='loading';
 render();
 if(_lsLoadErr&&typeof toast==='function') toast('⚠️ Локальний запис пошкоджено — завантажено чистий стан (копію збережено).','err');
+bootLater(bootCloud);
+}
+// Хмара й шрифт Inter — після показу екрана, щоб повільний LTE не блокував запуск.
+function bootLater(fn){ if(typeof requestIdleCallback==='function') requestIdleCallback(fn,{timeout:1500}); else setTimeout(fn,300); }
+function bootCloud(){
+try{ var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'; document.head.appendChild(l); }catch(e){}
+if(FIREBASE_CONFIG.apiKey==="ВСТАВ_СЮДИ") return;
+ensureFirebase(function(err){
+if(err){ SYNC.why='sdk'; syncUI(); return; }
+initFirebase();
 var code=getSyncCode();
-if(db&&code){
+if(!db||!code){ if(document.getElementById('cloud')) render(); return; }
 cloudLoad(code,function(remote){
 if(remote){
 STATE=mergeState(STATE,remote); norm();
-render();
 if(_lsLoadErr&&typeof toast==='function') toast('⚠️ Локальний запис пошкоджено — завантажено чистий стан (копію збережено).','err');
 }
+render();
 });
-}
+});
 }
 init({"math":{},"ukr":{},"hist":{},"eng":{},"mockLog":{"math":[],"ukr":[],"hist":[],"eng":[]}});

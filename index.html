@@ -23,10 +23,9 @@
 <meta name="apple-mobile-web-app-title" content="НМТ">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-<!-- Основний шрифт — системний San Francisco (на iPhone/iPad/Mac), на інших пристроях — Inter із кирилицею. -->
+<!-- Основний шрифт — системний San Francisco (на iPhone/iPad/Mac), на інших — Inter із кирилицею. Inter і Firebase підвантажує сам застосунок уже ПІСЛЯ показу екрана (щоб повільна мережа не блокувала запуск). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/review.css">
@@ -36,9 +35,7 @@
 <link rel="stylesheet" href="css/polish.css">
 
 <!-- defer: сторінка показується одразу, скрипти виконуються після розбору HTML суворо за порядком.
-     Порядок важливий: Firebase → дані → стан → події → ядро → функції → синхронізація → «Шлях до 200» → оболонка → рух → запуск. -->
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+     Порядок важливий: дані → стан → події → ядро → функції → синхронізація → «Шлях до 200» → оболонка → рух → запуск. -->
 <script defer src="js/topics.js"></script>
 <script defer src="js/weights.js"></script>
 <script defer src="js/links.js"></script>
@@ -49,6 +46,7 @@
 <script defer src="js/stats.js"></script>
 <script defer src="js/cards-builtin.js"></script>
 <script defer src="js/cards-topics.js"></script>
+<script defer src="js/cards-extra.js"></script>
 <script defer src="js/cards.js"></script>
 <script defer src="js/sync.js"></script>
 <script defer src="js/ai.js"></script>

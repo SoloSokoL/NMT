@@ -16,6 +16,8 @@ var ds=decksLive();
 if(UI.cd&&STATE.decks[UI.cd]&&!STATE.decks[UI.cd].x) return UI.cd;
 return ds.length?ds[0].id:'';
 }
+var _szT=0, _szV=0;
+function stateSize(){ var n=Date.now(); if(n-_szT>30000){ _szT=n; try{ _szV=JSON.stringify(STATE).length; }catch(e){ _szV=0; } } return _szV; }
 function cardsRefresh(){ updBox('cardBox',cardsHTML); }
 function cdSel(id){ UI.cd=id; UI.ce=''; cardsRefresh(); }
 function deckAdd(ev){
@@ -40,8 +42,8 @@ cs.forEach(function(c){ STATE.cards[c.id]={id:c.id,x:1,upd:n}; });
 STATE.decks[id]={id:id,x:1,upd:n};
 UI.cd=''; render(); persist();
 };
-if(typeof glassConfirm==='function') glassConfirm('Видалити колоду?','Колода «'+d.name+'» і її картки ('+cs.length+') будуть видалені.',go,true);
-else if(confirm('Видалити колоду «'+d.name+'» разом із картками ('+cs.length+')?')) go();
+if(typeof glassConfirm==='function') glassConfirm('Видалити колоду?','Колода «'+d.name+'» і всі її картки будуть видалені.',go,true);
+else if(confirm('Видалити колоду «'+d.name+'» разом із картками?')) go();
 }
 function cardAdd(ev){
 if(ev&&ev.preventDefault) ev.preventDefault();
@@ -110,20 +112,20 @@ if(UI.cs) return h+cardsSession()+'</details>';
 h+='<p class="meta">Інтервали за коробками (Leitner): 1 → 3 → 7 → 14 → 30 днів. «Не знаю» повертає картку в коробку 1.</p>';
 h+='<div class="dks">'+ds.map(function(d){
 var dc=cardsDueCount(d.id);
-return '<button type="button" class="dk'+(d.id===dk?' on':'')+'" aria-pressed="'+(d.id===dk)+'" onclick="cdSel(\''+d.id+'\')">'+(d.subj?ICON[d.subj]+' ':'')+esc(d.name)+' <i>'+(dc?dc+'/':'')+cardsOf(d.id).length+'</i></button>';
+return '<button type="button" class="dk'+(d.id===dk?' on':'')+'" aria-pressed="'+(d.id===dk)+'" onclick="cdSel(\''+d.id+'\')">'+(d.subj?ICON[d.subj]+' ':'')+esc(d.name)+(dc?' <i>'+dc+'</i>':'')+'</button>';
 }).join('')+'</div>';
 h+='<form class="plan-row" onsubmit="return deckAdd(event)"><input id="dk-n" type="text" maxlength="60" placeholder="нова колода" aria-label="Назва нової колоди"><select id="dk-s" aria-label="Предмет колоди"><option value="">без предмета</option>'+ORDER.map(function(s){ return '<option value="'+s+'">'+esc(META[s].name)+'</option>'; }).join('')+'</select><button type="submit">➕ Колода</button></form>';
 if(dk){
 var d=STATE.decks[dk], cs=cardsOf(dk), dc=cs.filter(cardDue).length, bx=[0,0,0,0,0];
 cs.forEach(function(c){ bx[(c.b||1)-1]++; });
 h+='<h4>'+esc(d.name)+' <button type="button" onclick="deckRename(\''+dk+'\')" aria-label="Перейменувати колоду">✎</button> <button type="button" onclick="deckDel(\''+dk+'\')" aria-label="Видалити колоду">🗑</button></h4>';
-h+='<p class="meta">Карток: '+cs.length+' · коробки: '+bx.map(function(x,i){ return (i+1)+': '+x; }).join(' · ')+'</p>';
+h+='<p class="meta">Коробки: '+bx.map(function(x,i){ return (i+1)+': '+x; }).join(' · ')+'</p>';
 h+='<div class="plan-row"><button type="button" class="ok" '+(dc?'':'disabled ')+'onclick="cardStart(\''+dk+'\')">▶ Повторювати ('+dc+')</button>'+(due>dc?'<button type="button" onclick="cardStart(\'\')">▶ Усі колоди ('+due+')</button>':'')+'</div>';
 if(!cs.length) h+='<p class="meta">Колода порожня. Додай картки вручну.</p>';
 h+='<form class="errform" onsubmit="return cardAdd(event)"><label class="fl">Питання<input id="cd-q" type="text" maxlength="500" required></label><label class="fl">Відповідь<input id="cd-a" type="text" maxlength="500" required></label><button type="submit" class="ok">➕ Додати картку</button></form>';
 
 if(cs.length){
-h+='<details class="subd"><summary>Усі картки колоди ('+cs.length+')</summary>';
+h+='<details class="subd"><summary>Усі картки колоди</summary>';
 cs.slice().sort(function(a,b){ return (a.ts||0)-(b.ts||0); }).slice(0,150).forEach(function(c){
 if(UI.ce===c.id) h+='<div class="er"><div class="eb"><input id="ce-q" type="text" maxlength="500" value="'+esc(c.q)+'" aria-label="Питання"><input id="ce-a" type="text" maxlength="500" value="'+esc(c.a)+'" aria-label="Відповідь"></div><div class="ea"><button type="button" class="ok" onclick="cardSave(\''+c.id+'\')">💾</button><button type="button" onclick="cdSel(\''+dk+'\')">✕</button></div></div>';
 else h+='<div class="er"><div class="eb"><b class="et">'+esc(c.q)+'</b><div class="em"><i>'+esc(c.a)+'</i> · <i>коробка '+c.b+'</i></div></div><div class="ea"><button type="button" aria-label="Редагувати" onclick="cardEdit(\''+c.id+'\')">✎</button><button type="button" aria-label="Видалити" onclick="cardDel(\''+c.id+'\')">🗑</button></div></div>';
@@ -132,7 +134,7 @@ if(cs.length>150) h+='<p class="meta">Показано перші 150.</p>';
 h+='</details>';
 }
 }else h+='<p class="meta">Колод немає — створи першу.</p>';
-var sz=0; try{ sz=JSON.stringify(STATE).length; }catch(e){}
+var sz=stateSize();
 if(sz>700000) h+='<p class="meta warn">⚠️ Дані займають ≈'+Math.round(sz/1024)+' КБ. Хмара (Firestore) приймає документ до ≈1 МБ — не додавай багато зайвих карток.</p>';
 return h+'</details>';
 }
