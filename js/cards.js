@@ -112,7 +112,7 @@ if(UI.cs) return h+cardsSession()+'</details>';
 h+='<p class="meta">Інтервали за коробками (Leitner): 1 → 3 → 7 → 14 → 30 днів. «Не знаю» повертає картку в коробку 1.</p>';
 h+='<div class="dks">'+ds.map(function(d){
 var dc=cardsDueCount(d.id);
-return '<button type="button" class="dk'+(d.id===dk?' on':'')+'" aria-pressed="'+(d.id===dk)+'" onclick="cdSel(\''+d.id+'\')">'+(d.subj?ICON[d.subj]+' ':'')+esc(d.name)+(dc?' <i>•</i>':'')+'</button>';
+return '<button type="button" class="dk'+(d.id===dk?' on':'')+'" aria-pressed="'+(d.id===dk)+'" onclick="cdSel(\''+d.id+'\')">'+(d.subj?ICON[d.subj]+' ':'')+esc(d.name)+'</button>';
 }).join('')+'</div>';
 h+='<form class="plan-row" onsubmit="return deckAdd(event)"><input id="dk-n" type="text" maxlength="60" placeholder="нова колода" aria-label="Назва нової колоди"><select id="dk-s" aria-label="Предмет колоди"><option value="">без предмета</option>'+ORDER.map(function(s){ return '<option value="'+s+'">'+esc(META[s].name)+'</option>'; }).join('')+'</select><button type="submit">➕ Колода</button></form>';
 if(dk){
